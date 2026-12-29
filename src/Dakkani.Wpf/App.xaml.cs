@@ -18,10 +18,13 @@ public partial class App : System.Windows.Application
         if (dictionaries.Count == 0) return;
 
         var targetUri = mode == ThemeMode.Dark
-            ? new Uri("Themes/DarkTheme.xaml", UriKind.Relative)
-            : new Uri("Themes/LightTheme.xaml", UriKind.Relative);
+            ? new Uri("pack://application:,,,/Themes/DarkTheme.xaml", UriKind.Absolute)
+            : new Uri("pack://application:,,,/Themes/LightTheme.xaml", UriKind.Absolute);
 
-        dictionaries[0] = new ResourceDictionary { Source = targetUri };
+        if (dictionaries[0].Source != targetUri)
+        {
+            dictionaries[0] = new ResourceDictionary { Source = targetUri };
+        }
     }
 
     protected override async void OnStartup(StartupEventArgs e)

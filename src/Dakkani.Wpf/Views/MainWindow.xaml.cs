@@ -3,9 +3,11 @@ using System.Windows.Controls;
 using System.Windows.Input;
 using Dakkani.Application.Abstractions;
 using Dakkani.Domain.Common;
+using Dakkani.Domain.Entities;
 using Dakkani.Domain.Enums;
 using Dakkani.Domain.Security;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Win32;
 
 namespace Dakkani.Wpf.Views;
 
@@ -19,8 +21,15 @@ public partial class MainWindow : Window
     private readonly IDashboardSummaryService _dashboardService;
     private readonly ILocalPreferencesService _preferences;
     private readonly IAppPaths _appPaths;
+    private readonly ICategoryService _categoryService;
+    private readonly IUnitService _unitService;
+    private readonly IProductService _productService;
+    private readonly IInventoryService _inventoryService;
 
     private ThemeMode _currentTheme = ThemeMode.Light;
+    private Guid? _editingCategoryId;
+    private Guid? _editingUnitId;
+    private bool _suppressProductFilter;
 
     public MainWindow()
     {
@@ -34,6 +43,10 @@ public partial class MainWindow : Window
         _dashboardService = App.Services.GetRequiredService<IDashboardSummaryService>();
         _preferences = App.Services.GetRequiredService<ILocalPreferencesService>();
         _appPaths = App.Services.GetRequiredService<IAppPaths>();
+        _categoryService = App.Services.GetRequiredService<ICategoryService>();
+        _unitService = App.Services.GetRequiredService<IUnitService>();
+        _productService = App.Services.GetRequiredService<IProductService>();
+        _inventoryService = App.Services.GetRequiredService<IInventoryService>();
 
         Loaded += MainWindow_Loaded;
     }
@@ -69,6 +82,9 @@ public partial class MainWindow : Window
         var section = rb.Tag?.ToString() ?? "Dashboard";
 
         DashboardPanel.Visibility = Visibility.Collapsed;
+        ProductsPanel.Visibility = Visibility.Collapsed;
+        CategoriesPanel.Visibility = Visibility.Collapsed;
+        InventoryPanel.Visibility = Visibility.Collapsed;
         UsersPanel.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Collapsed;
         RoadmapPanel.Visibility = Visibility.Collapsed;
@@ -80,6 +96,42 @@ public partial class MainWindow : Window
                 PageSubtitleText.Text = "ملخص فعلي ومباشر من قاعدة البيانات المحلية";
                 DashboardPanel.Visibility = Visibility.Visible;
                 await RefreshDashboardAsync();
+                break;
+
+            case "Products":
+                if (!_session.HasPermission(PermissionKeys.ProductsView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض الأصناف والمنتجات.");
+                    return;
+                }
+                PageTitleText.Text = "الأصناف والمنتجات";
+                PageSubtitleText.Text = "إدارة الأصناف والباركود والوحدات الإضافية والمتغيرات وسجل الأسعار";
+                ProductsPanel.Visibility = Visibility.Visible;
+                await LoadProductFiltersAndRefreshAsync();
+                break;
+
+            case "Categories":
+                if (!_session.HasPermission(PermissionKeys.CategoriesManage))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية إدارة التصنيفات والوحدات.");
+                    return;
+                }
+                PageTitleText.Text = "التصنيفات والوحدات";
+                PageSubtitleText.Text = "تنظيم التصنيفات ووحدات القياس والبيع مع منع حذف العناصر المرتبطة";
+                CategoriesPanel.Visibility = Visibility.Visible;
+                await RefreshCategoriesAndUnitsAsync();
+                break;
+
+            case "Inventory":
+                if (!_session.HasPermission(PermissionKeys.InventoryView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض المخزون والجرد.");
+                    return;
+                }
+                PageTitleText.Text = "المخزون والجرد";
+                PageSubtitleText.Text = "حركات موثقة، متوسط مرجح متحرك، جرد فعلي، وتنبيهات انخفاض المخزون";
+                InventoryPanel.Visibility = Visibility.Visible;
+                await RefreshInventoryAsync();
                 break;
 
             case "Users":
@@ -101,15 +153,6 @@ public partial class MainWindow : Window
                 await RefreshSettingsAndBackupsAsync();
                 break;
 
-            case "Products":
-                ShowRoadmap("المرحلة الثانية", "الأصناف والمنتجات", "إدارة كاملة للأصناف والباركود والوحدات المتعددة ومعاملات التحويل والمتوسط المرجح وتاريخ تغير الأسعار واستيراد/تصدير Excel.");
-                break;
-            case "Categories":
-                ShowRoadmap("المرحلة الثانية", "التصنيفات والوحدات", "إدارة التصنيفات والوحدات (قطعة، علبة، كرتون، كيلو...) مع منع حذف أي عنصر مرتبط بحركات أو أصناف.");
-                break;
-            case "Inventory":
-                ShowRoadmap("المرحلة الثانية", "المخزون والجرد", "الأرصدة الافتتاحية، الإدخال والإخراج، الجرد الفعلي والتسويات والتالف، مع سجل حركة موثق لكل صنف.");
-                break;
             case "Pos":
                 ShowRoadmap("المرحلة الثالثة", "نقطة البيع (POS)", "شاشة بيع سريعة بالباركود والكيبورد والماوس، نقدي وآجل ودفع جزئي، الخصومات، المرتجعات، والإلغاء العكسي والطباعة.");
                 break;
@@ -147,6 +190,8 @@ public partial class MainWindow : Window
         RoadmapPanel.Visibility = Visibility.Visible;
     }
 
+    // ===== 1. DASHBOARD =====
+
     private async Task RefreshDashboardAsync()
     {
         if (!_session.CurrentStoreId.HasValue) return;
@@ -169,11 +214,319 @@ public partial class MainWindow : Window
         RecentAuditGrid.ItemsSource = snap.RecentActivities;
     }
 
+    private async void RefreshDashboard_Click(object sender, RoutedEventArgs e) => await RefreshDashboardAsync();
+
+    // ===== 3. PRODUCTS =====
+
+    private async Task LoadProductFiltersAndRefreshAsync()
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        _suppressProductFilter = true;
+        try
+        {
+            var cats = await _categoryService.GetAllAsync(_session.CurrentStoreId.Value);
+            var list = new List<Category> { new() { Id = Guid.Empty, Name = "كل التصنيفات" } };
+            list.AddRange(cats);
+            ProductCategoryFilter.ItemsSource = list;
+            ProductCategoryFilter.SelectedIndex = 0;
+        }
+        finally
+        {
+            _suppressProductFilter = false;
+        }
+
+        await RefreshProductsAsync();
+    }
+
+    private async Task RefreshProductsAsync()
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+
+        Guid? catId = ProductCategoryFilter.SelectedValue is Guid g && g != Guid.Empty ? g : null;
+        var statusTag = (ProductStatusFilter.SelectedItem as ComboBoxItem)?.Tag?.ToString() ?? "All";
+
+        var items = await _productService.GetProductsAsync(new ProductFilter(
+            StoreId: _session.CurrentStoreId.Value,
+            SearchText: ProductSearchBox.Text,
+            CategoryId: catId,
+            LowStockOnly: statusTag == "Low",
+            OutOfStockOnly: statusTag == "Out"));
+
+        ProductsGrid.ItemsSource = items;
+        var totalValue = items.Sum(x => x.CurrentQuantity * x.AverageCost);
+        var symbol = _session.CurrentStore?.CurrencySymbol ?? MoneyRules.DefaultCurrencySymbol;
+        ProductsStatusText.Text = $"عدد الأصناف المعروضة: {items.Count:N0} | القيمة الإجمالية (بمتوسط التكلفة): {MoneyRules.Format(totalValue, symbol)}";
+    }
+
+    private async void ProductSearch_Changed(object sender, TextChangedEventArgs e)
+    {
+        if (IsLoaded && !_suppressProductFilter && ProductsPanel.Visibility == Visibility.Visible)
+            await RefreshProductsAsync();
+    }
+
+    private async void ProductFilter_Changed(object sender, SelectionChangedEventArgs e)
+    {
+        if (IsLoaded && !_suppressProductFilter && ProductsPanel.Visibility == Visibility.Visible)
+            await RefreshProductsAsync();
+    }
+
+    private async void AddProduct_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ProductEditorWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            await RefreshProductsAsync();
+        }
+    }
+
+    private async void EditProduct_Click(object sender, RoutedEventArgs e) => await OpenSelectedProductEditorAsync();
+
+    private async void ProductsGrid_DoubleClick(object sender, MouseButtonEventArgs e) => await OpenSelectedProductEditorAsync();
+
+    private async Task OpenSelectedProductEditorAsync()
+    {
+        if (ProductsGrid.SelectedItem is not ProductListItem item) return;
+        var dialog = new ProductEditorWindow(item.Id) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            await RefreshProductsAsync();
+        }
+    }
+
+    private void ProductHistory_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue || ProductsGrid.SelectedItem is not ProductListItem item) return;
+        var dialog = new ProductHistoryWindow(_session.CurrentStoreId.Value, item.Id, item.Name) { Owner = this };
+        dialog.ShowDialog();
+    }
+
+    private async void ExportProducts_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var sfd = new SaveFileDialog
+        {
+            Filter = "CSV (Excel)|*.csv",
+            FileName = $"dakkani-products-{DateTime.Now:yyyyMMdd}.csv"
+        };
+        if (sfd.ShowDialog() != true) return;
+
+        var res = await _productService.ExportToCsvAsync(_session.CurrentStoreId.Value, sfd.FileName);
+        ShowMessage(res.IsSuccess ? $"تم تصدير الأصناف إلى:\n{res.Data}" : res.ErrorMessage, res.IsSuccess);
+    }
+
+    private async void ImportProducts_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var ofd = new OpenFileDialog
+        {
+            Filter = "CSV (Excel)|*.csv"
+        };
+        if (ofd.ShowDialog() != true) return;
+
+        var res = await _productService.ImportFromCsvAsync(_session.CurrentStoreId.Value, ofd.FileName);
+        if (!res.IsSuccess || res.Data is null)
+        {
+            ShowMessage(res.ErrorMessage, false);
+            return;
+        }
+
+        var msg = $"تم استيراد {res.Data.ImportedCount} صنف بنجاح.\nتم تخطي: {res.Data.SkippedCount}";
+        if (res.Data.Errors.Count > 0)
+            msg += "\n\nالأخطاء:\n" + string.Join("\n", res.Data.Errors.Take(8));
+        ShowMessage(msg, true);
+        await RefreshProductsAsync();
+    }
+
+    private async void DeleteProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue || ProductsGrid.SelectedItem is not ProductListItem item) return;
+        var confirm = MessageBox.Show(
+            $"هل تريد حذف أو إيقاف الصنف: {item.Name}؟\n(إذا كان للصنف حركات مخزنية سابقة فسيتم إيقافه فقط لحماية السجل التاريخي).",
+            "تأكيد",
+            MessageBoxButton.YesNo,
+            MessageBoxImage.Warning,
+            MessageBoxResult.No,
+            MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
+        if (confirm != MessageBoxResult.Yes) return;
+
+        var res = await _productService.DeleteOrDeactivateAsync(_session.CurrentStoreId.Value, item.Id);
+        ShowMessage(res.IsSuccess ? "تم تنفيذ العملية بنجاح." : res.ErrorMessage, res.IsSuccess);
+        await RefreshProductsAsync();
+    }
+
+    // ===== 4. CATEGORIES & UNITS =====
+
+    private async Task RefreshCategoriesAndUnitsAsync()
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        CategoriesGrid.ItemsSource = await _categoryService.GetAllAsync(_session.CurrentStoreId.Value);
+        UnitsMainGrid.ItemsSource = await _unitService.GetAllAsync(_session.CurrentStoreId.Value);
+    }
+
+    private void CategoriesGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (CategoriesGrid.SelectedItem is Category c)
+        {
+            _editingCategoryId = c.Id;
+            CategoryNameBox.Text = c.Name;
+        }
+    }
+
+    private async void AddOrUpdateCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var req = new CategoryRequest(_session.CurrentStoreId.Value, CategoryNameBox.Text);
+        var res = _editingCategoryId.HasValue
+            ? await _categoryService.UpdateAsync(_editingCategoryId.Value, req)
+            : await _categoryService.CreateAsync(req);
+
+        SetInlineMessage(CategoryMessage, res.IsSuccess ? "تم حفظ التصنيف بنجاح." : res.ErrorMessage, res.IsSuccess);
+        if (res.IsSuccess)
+        {
+            _editingCategoryId = null;
+            CategoryNameBox.Clear();
+            await RefreshCategoriesAndUnitsAsync();
+        }
+    }
+
+    private async void DeleteCategory_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue || CategoriesGrid.SelectedItem is not Category c) return;
+        var res = await _categoryService.DeleteAsync(_session.CurrentStoreId.Value, c.Id);
+        SetInlineMessage(CategoryMessage, res.IsSuccess ? "تم حذف التصنيف." : res.ErrorMessage, res.IsSuccess);
+        if (res.IsSuccess)
+        {
+            _editingCategoryId = null;
+            CategoryNameBox.Clear();
+            await RefreshCategoriesAndUnitsAsync();
+        }
+    }
+
+    private void UnitsMainGrid_SelectionChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (UnitsMainGrid.SelectedItem is UnitOfMeasure u)
+        {
+            _editingUnitId = u.Id;
+            UnitNameBox.Text = u.Name;
+            UnitSymbolBox.Text = u.Symbol;
+        }
+    }
+
+    private async void AddOrUpdateUnit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var req = new UnitRequest(_session.CurrentStoreId.Value, UnitNameBox.Text, UnitSymbolBox.Text);
+        var res = _editingUnitId.HasValue
+            ? await _unitService.UpdateAsync(_editingUnitId.Value, req)
+            : await _unitService.CreateAsync(req);
+
+        SetInlineMessage(UnitMessage, res.IsSuccess ? "تم حفظ الوحدة بنجاح." : res.ErrorMessage, res.IsSuccess);
+        if (res.IsSuccess)
+        {
+            _editingUnitId = null;
+            UnitNameBox.Clear();
+            UnitSymbolBox.Clear();
+            await RefreshCategoriesAndUnitsAsync();
+        }
+    }
+
+    private async void DeleteUnit_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue || UnitsMainGrid.SelectedItem is not UnitOfMeasure u) return;
+        var res = await _unitService.DeleteAsync(_session.CurrentStoreId.Value, u.Id);
+        SetInlineMessage(UnitMessage, res.IsSuccess ? "تم حذف الوحدة." : res.ErrorMessage, res.IsSuccess);
+        if (res.IsSuccess)
+        {
+            _editingUnitId = null;
+            UnitNameBox.Clear();
+            UnitSymbolBox.Clear();
+            await RefreshCategoriesAndUnitsAsync();
+        }
+    }
+
+    // ===== 5. INVENTORY & STOCK COUNT =====
+
+    private async Task RefreshInventoryAsync()
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var storeId = _session.CurrentStoreId.Value;
+        InventoryMovementsGrid.ItemsSource = await _inventoryService.GetMovementsAsync(new StockMovementFilter(storeId));
+        StockCountSessionsGrid.ItemsSource = await _inventoryService.GetStockCountSessionsAsync(storeId);
+        LowStockGrid.ItemsSource = await _inventoryService.GetLowStockAlertsAsync(storeId);
+    }
+
+    private async void RefreshInventory_Click(object sender, RoutedEventArgs e) => await RefreshInventoryAsync();
+
+    private async void StockIn_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new StockMovementWindow(isInbound: true) { Owner = this };
+        if (dialog.ShowDialog() == true)
+            await RefreshInventoryAsync();
+    }
+
+    private async void StockOut_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new StockMovementWindow(isInbound: false) { Owner = this };
+        if (dialog.ShowDialog() == true)
+            await RefreshInventoryAsync();
+    }
+
+    private async void StartStockCount_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.CurrentStoreId.HasValue) return;
+        var res = await _inventoryService.StartStockCountAsync(_session.CurrentStoreId.Value);
+        if (!res.IsSuccess || res.Data is null)
+        {
+            ShowMessage(res.ErrorMessage, false);
+            return;
+        }
+        var dialog = new StockCountWindow(_session.CurrentStoreId.Value, res.Data.Id) { Owner = this };
+        dialog.ShowDialog();
+        await RefreshInventoryAsync();
+    }
+
+    private async void OpenStockCount_Click(object sender, RoutedEventArgs e) => await OpenSelectedStockCountAsync();
+
+    private async void StockCountSessionsGrid_DoubleClick(object sender, MouseButtonEventArgs e) => await OpenSelectedStockCountAsync();
+
+    private async Task OpenSelectedStockCountAsync()
+    {
+        if (!_session.CurrentStoreId.HasValue || StockCountSessionsGrid.SelectedItem is not StockCountSession session) return;
+        var dialog = new StockCountWindow(_session.CurrentStoreId.Value, session.Id) { Owner = this };
+        dialog.ShowDialog();
+        await RefreshInventoryAsync();
+    }
+
+    // ===== 13. USERS =====
+
     private async Task RefreshUsersAsync()
     {
         if (!_session.CurrentStoreId.HasValue) return;
         UsersGrid.ItemsSource = await _userService.GetStoreUsersAsync(_session.CurrentStoreId.Value);
     }
+
+    private async void AddUser_Click(object sender, RoutedEventArgs e)
+    {
+        var dialog = new AddUserWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            await RefreshUsersAsync();
+        }
+    }
+
+    private async void ToggleUserActive_Click(object sender, RoutedEventArgs e)
+    {
+        if (UsersGrid.SelectedItem is not AppUser selected) return;
+        var result = await _userService.SetUserActiveStateAsync(selected.Id, !selected.IsActive);
+        if (!result.IsSuccess)
+        {
+            ShowMessage(result.ErrorMessage, false);
+            return;
+        }
+        await RefreshUsersAsync();
+    }
+
+    // ===== 14. SETTINGS & BACKUP =====
 
     private async Task RefreshSettingsAndBackupsAsync()
     {
@@ -192,30 +545,6 @@ public partial class MainWindow : Window
         }
 
         BackupsGrid.ItemsSource = await _backupService.ListBackupsAsync();
-    }
-
-    private async void RefreshDashboard_Click(object sender, RoutedEventArgs e) => await RefreshDashboardAsync();
-
-    private async void AddUser_Click(object sender, RoutedEventArgs e)
-    {
-        var dialog = new AddUserWindow { Owner = this };
-        if (dialog.ShowDialog() == true)
-        {
-            await RefreshUsersAsync();
-        }
-    }
-
-    private async void ToggleUserActive_Click(object sender, RoutedEventArgs e)
-    {
-        if (UsersGrid.SelectedItem is not Dakkani.Domain.Entities.AppUser selected) return;
-        var result = await _userService.SetUserActiveStateAsync(selected.Id, !selected.IsActive);
-        if (!result.IsSuccess)
-        {
-            MessageBox.Show(result.ErrorMessage, "تنبيه", MessageBoxButton.OK, MessageBoxImage.Warning,
-                MessageBoxResult.OK, MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
-            return;
-        }
-        await RefreshUsersAsync();
     }
 
     private async void SaveSettings_Click(object sender, RoutedEventArgs e)
@@ -240,30 +569,18 @@ public partial class MainWindow : Window
             BackupFolderPath: null,
             MaxBackupCount: maxBackups));
 
-        SettingsMessage.Text = result.IsSuccess ? "تم حفظ إعدادات المحل بنجاح." : result.ErrorMessage;
-        SettingsMessage.Foreground = result.IsSuccess
-            ? (System.Windows.Media.Brush)FindResource("BrushSuccess")
-            : (System.Windows.Media.Brush)FindResource("BrushDanger");
-        SettingsMessage.Visibility = Visibility.Visible;
-
-        if (result.IsSuccess)
-        {
-            RefreshHeaderFromSession();
-        }
+        SetInlineMessage(SettingsMessage, result.IsSuccess ? "تم حفظ إعدادات المحل بنجاح." : result.ErrorMessage, result.IsSuccess);
+        if (result.IsSuccess) RefreshHeaderFromSession();
     }
 
     private async void CreateBackup_Click(object sender, RoutedEventArgs e)
     {
         BackupMessage.Visibility = Visibility.Collapsed;
         var result = await _backupService.CreateBackupAsync(label: "manual");
-        BackupMessage.Text = result.IsSuccess
-            ? $"تم إنشاء النسخة والتحقق من سلامتها: {result.Data?.FileName}"
-            : result.ErrorMessage;
-        BackupMessage.Foreground = result.IsSuccess
-            ? (System.Windows.Media.Brush)FindResource("BrushSuccess")
-            : (System.Windows.Media.Brush)FindResource("BrushDanger");
-        BackupMessage.Visibility = Visibility.Visible;
-
+        SetInlineMessage(
+            BackupMessage,
+            result.IsSuccess ? $"تم إنشاء النسخة والتحقق من سلامتها: {result.Data?.FileName}" : result.ErrorMessage,
+            result.IsSuccess);
         BackupsGrid.ItemsSource = await _backupService.ListBackupsAsync();
     }
 
@@ -271,13 +588,12 @@ public partial class MainWindow : Window
     {
         if (BackupsGrid.SelectedItem is not BackupInfo info) return;
         var result = await _backupService.VerifyIntegrityAsync(info.FilePath);
-        BackupMessage.Text = result.IsSuccess && result.Data
-            ? $"النسخة سليمة وجاهزة للاستعادة: {info.FileName}"
-            : result.ErrorMessage ?? "ملف النسخة تالف أو غير صالح.";
-        BackupMessage.Foreground = result.IsSuccess && result.Data
-            ? (System.Windows.Media.Brush)FindResource("BrushSuccess")
-            : (System.Windows.Media.Brush)FindResource("BrushDanger");
-        BackupMessage.Visibility = Visibility.Visible;
+        SetInlineMessage(
+            BackupMessage,
+            result.IsSuccess && result.Data
+                ? $"النسخة سليمة وجاهزة للاستعادة: {info.FileName}"
+                : result.ErrorMessage ?? "ملف النسخة تالف أو غير صالح.",
+            result.IsSuccess && result.Data);
     }
 
     private async void RestoreBackup_Click(object sender, RoutedEventArgs e)
@@ -294,15 +610,14 @@ public partial class MainWindow : Window
         if (confirm != MessageBoxResult.Yes) return;
 
         var result = await _backupService.RestoreBackupAsync(info.FilePath);
-        BackupMessage.Text = result.IsSuccess
-            ? "تمت استعادة النسخة الاحتياطية بنجاح. يُنصح بإعادة تشغيل البرنامج لتحديث كل الجلسات."
-            : result.ErrorMessage;
-        BackupMessage.Foreground = result.IsSuccess
-            ? (System.Windows.Media.Brush)FindResource("BrushSuccess")
-            : (System.Windows.Media.Brush)FindResource("BrushDanger");
-        BackupMessage.Visibility = Visibility.Visible;
+        SetInlineMessage(
+            BackupMessage,
+            result.IsSuccess ? "تمت استعادة النسخة الاحتياطية بنجاح. يُنصح بإعادة تشغيل البرنامج لتحديث كل الجلسات." : result.ErrorMessage,
+            result.IsSuccess);
         await RefreshDashboardAsync();
     }
+
+    // ===== TOP BAR ACTIONS =====
 
     private async void ThemeToggle_Click(object sender, RoutedEventArgs e)
     {
@@ -318,11 +633,7 @@ public partial class MainWindow : Window
     {
         var dialog = new ChangePasswordWindow { Owner = this };
         if (dialog.ShowDialog() == true)
-        {
-            MessageBox.Show("تم تغيير كلمة المرور بنجاح.", "DAKKANI | دكاني", MessageBoxButton.OK,
-                MessageBoxImage.Information, MessageBoxResult.OK,
-                MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
-        }
+            ShowMessage("تم تغيير كلمة المرور بنجاح.", true);
     }
 
     private async void Lock_Click(object sender, RoutedEventArgs e)
@@ -339,10 +650,7 @@ public partial class MainWindow : Window
 
     private async void UnlockPasswordBox_KeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Enter)
-        {
-            await PerformUnlockAsync();
-        }
+        if (e.Key == Key.Enter) await PerformUnlockAsync();
     }
 
     private async Task PerformUnlockAsync()
@@ -376,5 +684,25 @@ public partial class MainWindow : Window
         {
             System.Windows.Application.Current.Shutdown();
         }
+    }
+
+    // ===== HELPERS =====
+
+    private void SetInlineMessage(TextBlock block, string? message, bool isSuccess)
+    {
+        block.Text = message ?? "";
+        block.Foreground = (System.Windows.Media.Brush)FindResource(isSuccess ? "BrushSuccess" : "BrushDanger");
+        block.Visibility = Visibility.Visible;
+    }
+
+    private static void ShowMessage(string? message, bool isSuccess)
+    {
+        MessageBox.Show(
+            message ?? "",
+            "DAKKANI | دكاني",
+            MessageBoxButton.OK,
+            isSuccess ? MessageBoxImage.Information : MessageBoxImage.Warning,
+            MessageBoxResult.OK,
+            MessageBoxOptions.RightAlign | MessageBoxOptions.RtlReading);
     }
 }

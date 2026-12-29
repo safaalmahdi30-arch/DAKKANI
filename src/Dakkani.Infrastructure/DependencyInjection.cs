@@ -47,6 +47,10 @@ public static class DependencyInjection
         services.AddSingleton<IUserService, UserService>();
         services.AddSingleton<IBackupService, SqliteBackupService>();
         services.AddSingleton<IDashboardSummaryService, DashboardSummaryService>();
+        services.AddSingleton<ICategoryService, CategoryService>();
+        services.AddSingleton<IUnitService, UnitService>();
+        services.AddSingleton<IProductService, ProductService>();
+        services.AddSingleton<IInventoryService, InventoryService>();
 
         return services;
     }

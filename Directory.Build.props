@@ -6,9 +6,9 @@
     <Company>DAKKANI</Company>
     <Product>DAKKANI | دكاني</Product>
     <Authors>DAKKANI Team</Authors>
-    <Version>1.0.0</Version>
-    <AssemblyVersion>1.0.0.0</AssemblyVersion>
-    <FileVersion>1.0.0.0</FileVersion>
+    <Version>1.1.0</Version>
+    <AssemblyVersion>1.1.0.0</AssemblyVersion>
+    <FileVersion>1.1.0.0</FileVersion>
     <Copyright>© 2026 DAKKANI | دكاني — تجارتك بين يديك</Copyright>
     <Deterministic>true</Deterministic>
     <TreatWarningsAsErrors>false</TreatWarningsAsErrors>

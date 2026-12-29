@@ -85,7 +85,7 @@ jobs:
             Write-Host "Arabic.isl not found in default Inno Setup install — building installer with default language."
             iscc installer/Dakkani.iss
           }
-          $setup = "installer/Output/DAKKANI-Setup-1.0.0.exe"
+          $setup = "installer/Output/DAKKANI-Setup-1.1.0.exe"
           if (!(Test-Path $setup)) { throw "Setup EXE was not created!" }
           Get-Item $setup | Select-Object Name, Length
 
@@ -97,7 +97,7 @@ jobs:
           $sentinel = Join-Path $dataDir "preserve_test.marker"
           "keep-me-safe" | Set-Content -Path $sentinel -Encoding utf8
 
-          $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-1.0.0.exe"
+          $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-1.1.0.exe"
           $installDir = "C:\Program Files\DAKKANI"
           $installLog = Join-Path $env:RUNNER_TEMP "dakkani-install.log"
 
@@ -159,39 +159,41 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DAKKANI-Setup-Installer
-          path: installer/Output/DAKKANI-Setup-1.0.0.exe
+          path: installer/Output/DAKKANI-Setup-1.1.0.exe
 
       - name: Compute SHA-256 Checksums
         shell: pwsh
         run: |
-          $s1 = (Get-FileHash "installer/Output/DAKKANI-Setup-1.0.0.exe" -Algorithm SHA256).Hash
+          $s1 = (Get-FileHash "installer/Output/DAKKANI-Setup-1.1.0.exe" -Algorithm SHA256).Hash
           $s2 = (Get-FileHash "DAKKANI-Portable-win-x64.zip" -Algorithm SHA256).Hash
           Write-Host "SETUP_SHA256=$s1"
           Write-Host "PORTABLE_SHA256=$s2"
           @"
-          DAKKANI | دكاني — Phase 1 Beta (Windows x64 Self-Contained)
+          DAKKANI | دكاني — Phase 2 Beta (Windows x64 Self-Contained)
 
           Self-contained Release build: NO manual .NET installation required.
+          Includes Phase 1 + Phase 2 (Products, Barcodes, Additional Units & Conversion, Variants, Categories, Units, Inventory Movements, Moving Weighted Average, Physical Stock Count, Low-Stock Alerts, CSV Export/Import) + Windows 10 Sidebar & Setup UI fixes.
+          Upgrading over v1.0.0 preserves your existing %LOCALAPPDATA%\DAKKANI database completely intact.
 
           Files:
-          - DAKKANI-Setup-1.0.0.exe (Windows 10/11 Installer — preserves %LOCALAPPDATA%\DAKKANI on upgrade/uninstall)
-          - DAKKANI-Portable-win-x64.zip (Portable folder — extract all and run DAKKANI.exe)
+          - DAKKANI-Setup-1.1.0.exe (Windows 10/11 Installer)
+          - DAKKANI-Portable-win-x64.zip (Portable folder)
 
           SHA-256 Checksums:
-          - DAKKANI-Setup-1.0.0.exe: $s1
+          - DAKKANI-Setup-1.1.0.exe: $s1
           - DAKKANI-Portable-win-x64.zip: $s2
 
-          Source Tag: phase-1-verified-core (e75a1cc)
+          Source Tag: phase-2-verified-core
           "@ | Set-Content -Path release-notes.md -Encoding utf8
 
       - name: Publish GitHub Release (direct download links)
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.0.0-beta.1
-          name: "DAKKANI | دكاني — v1.0.0 Beta 1 (Phase 1 Windows x64)"
+          tag_name: v1.1.0-beta.2
+          name: "DAKKANI | دكاني — v1.1.0 Beta 2 (Phase 2 Windows x64)"
           prerelease: true
           body_path: release-notes.md
           files: |
-            installer/Output/DAKKANI-Setup-1.0.0.exe
+            installer/Output/DAKKANI-Setup-1.1.0.exe
             DAKKANI-Portable-win-x64.zip

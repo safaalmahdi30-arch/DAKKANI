@@ -73,17 +73,21 @@ public sealed class DashboardSummaryService : IDashboardSummaryService
             .Select(x => x.CurrentBalance)
             .ToListAsync(cancellationToken);
 
-        var customerBalances = await db.Customers
+        var customerBalances = (await db.Customers
             .AsNoTracking()
-            .Where(x => x.StoreId == storeId && !x.IsDeleted && x.CurrentBalance > 0)
+            .Where(x => x.StoreId == storeId && !x.IsDeleted)
             .Select(x => x.CurrentBalance)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken))
+            .Where(b => b > 0m)
+            .ToList();
 
-        var supplierBalances = await db.Suppliers
+        var supplierBalances = (await db.Suppliers
             .AsNoTracking()
-            .Where(x => x.StoreId == storeId && !x.IsDeleted && x.CurrentBalance > 0)
+            .Where(x => x.StoreId == storeId && !x.IsDeleted)
             .Select(x => x.CurrentBalance)
-            .ToListAsync(cancellationToken);
+            .ToListAsync(cancellationToken))
+            .Where(b => b > 0m)
+            .ToList();
 
         var products = await db.Products
             .AsNoTracking()

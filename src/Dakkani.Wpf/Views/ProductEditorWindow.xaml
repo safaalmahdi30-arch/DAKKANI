@@ -1,0 +1,202 @@
+<Window x:Class="Dakkani.Wpf.Views.ProductEditorWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="بيانات الصنف — DAKKANI | دكاني"
+        Width="760" Height="680"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="CanResizeWithGrip"
+        Style="{StaticResource DakkaniWindowStyle}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+
+        <TextBlock x:Name="HeaderTitle" Grid.Row="0" Text="إضافة صنف جديد" FontSize="19" FontWeight="Bold" Margin="0,0,0,12" />
+
+        <TabControl Grid.Row="1" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}">
+            <!-- Basic Info Tab -->
+            <TabItem Header="  البيانات الأساسية  ">
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="14">
+                    <StackPanel>
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="2*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="اسم الصنف *" Margin="0,0,0,4" />
+                                <TextBox x:Name="NameBox" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="كود الصنف (تلقائي إذا تُرك فارغاً)" Margin="0,0,0,4" />
+                                <TextBox x:Name="CodeBox" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="الباركود" Margin="0,0,0,4" />
+                                <TextBox x:Name="BarcodeBox" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="التصنيف" Margin="0,0,0,4" />
+                                <ComboBox x:Name="CategoryCombo" DisplayMemberPath="Name" SelectedValuePath="Id" Height="38" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="الوحدة الأساسية *" Margin="0,0,0,4" />
+                                <ComboBox x:Name="BaseUnitCombo" DisplayMemberPath="Name" SelectedValuePath="Id" Height="38" />
+                            </StackPanel>
+                        </Grid>
+
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <StackPanel Grid.Column="0">
+                                <TextBlock Text="سعر الشراء (ر.ي) *" Margin="0,0,0,4" />
+                                <TextBox x:Name="PurchasePriceBox" Text="0" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="2">
+                                <TextBlock Text="سعر البيع (ر.ي) *" Margin="0,0,0,4" />
+                                <TextBox x:Name="SalePriceBox" Text="0" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                            <StackPanel Grid.Column="4">
+                                <TextBlock Text="الحد الأدنى للمخزون" Margin="0,0,0,4" />
+                                <TextBox x:Name="MinStockBox" Text="5" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                            <StackPanel x:Name="OpeningQtyPanel" Grid.Column="6">
+                                <TextBlock Text="الكمية الافتتاحية" Margin="0,0,0,4" />
+                                <TextBox x:Name="OpeningQtyBox" Text="0" Style="{StaticResource ModernTextBox}" />
+                            </StackPanel>
+                        </Grid>
+
+                        <TextBlock x:Name="EditQtyNotice"
+                                   Text="ملاحظة: لتعديل الكمية الحالية لصنف موجود استخدم شاشة (المخزون والجرد) لتوثيق الحركة محاسبياً."
+                                   Foreground="{DynamicResource BrushPrimary}" FontSize="12" Margin="0,0,0,10" Visibility="Collapsed" />
+
+                        <StackPanel x:Name="PriceReasonPanel" Visibility="Collapsed" Margin="0,0,0,10">
+                            <TextBlock Text="سبب تغيير السعر (اختياري)" Margin="0,0,0,4" />
+                            <TextBox x:Name="PriceReasonBox" Style="{StaticResource ModernTextBox}" />
+                        </StackPanel>
+
+                        <TextBlock Text="ملاحظات" Margin="0,0,0,4" />
+                        <TextBox x:Name="NotesBox" Style="{StaticResource ModernTextBox}" Height="72" AcceptsReturn="True" TextWrapping="Wrap" />
+                    </StackPanel>
+                </ScrollViewer>
+            </TabItem>
+
+            <!-- Additional Units Tab -->
+            <TabItem Header="  وحدات البيع الإضافية  ">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <TextBlock Grid.Row="0" Text="مثال: إذا كانت الوحدة الأساسية (قطعة)، أضف (كرتون) بمعامل تحويل 12."
+                               Foreground="{DynamicResource BrushTextSecondary}" Margin="0,0,0,10" />
+                    <Grid Grid.Row="1" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="150" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ComboBox x:Name="AddUnitCombo" Grid.Column="0" DisplayMemberPath="Name" SelectedValuePath="Id" Height="36" />
+                        <TextBox x:Name="AddUnitFactorBox" Grid.Column="2" Text="12" Style="{StaticResource ModernTextBox}" ToolTip="معامل التحويل" />
+                        <TextBox x:Name="AddUnitBarcodeBox" Grid.Column="4" Style="{StaticResource ModernTextBox}" ToolTip="باركود الوحدة (اختياري)" />
+                        <TextBox x:Name="AddUnitSalePriceBox" Grid.Column="6" Style="{StaticResource ModernTextBox}" ToolTip="سعر البيع (اختياري)" />
+                        <Button Grid.Column="8" Content="إضافة" Style="{StaticResource PrimaryButton}" Padding="14,7" Click="AddUnitRow_Click" />
+                    </Grid>
+                    <DataGrid x:Name="UnitsGrid" Grid.Row="2" Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الوحدة" Binding="{Binding UnitName}" Width="140" />
+                            <DataGridTextColumn Header="معامل التحويل" Binding="{Binding ConversionFactorToBase}" Width="120" />
+                            <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="180" />
+                            <DataGridTextColumn Header="سعر البيع" Binding="{Binding SalePrice}" Width="120" />
+                            <DataGridTemplateColumn Header="حذف" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="حذف" Style="{StaticResource DangerButton}" Padding="8,2" FontSize="11.5" Click="RemoveUnitRow_Click" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <!-- Variants Tab -->
+            <TabItem Header="  الألوان والمقاسات  ">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="100" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="140" />
+                            <ColumnDefinition Width="8" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <TextBox x:Name="VarNameBox" Grid.Column="0" Style="{StaticResource ModernTextBox}" ToolTip="اسم المتغير" />
+                        <TextBox x:Name="VarColorBox" Grid.Column="2" Style="{StaticResource ModernTextBox}" ToolTip="اللون" />
+                        <TextBox x:Name="VarSizeBox" Grid.Column="4" Style="{StaticResource ModernTextBox}" ToolTip="المقاس" />
+                        <TextBox x:Name="VarBarcodeBox" Grid.Column="6" Style="{StaticResource ModernTextBox}" ToolTip="الباركود" />
+                        <Button Grid.Column="8" Content="إضافة" Style="{StaticResource PrimaryButton}" Padding="14,7" Click="AddVariantRow_Click" />
+                    </Grid>
+                    <DataGrid x:Name="VariantsGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="اسم المتغير" Binding="{Binding VariantName}" Width="*" />
+                            <DataGridTextColumn Header="اللون" Binding="{Binding Color}" Width="110" />
+                            <DataGridTextColumn Header="المقاس" Binding="{Binding Size}" Width="110" />
+                            <DataGridTextColumn Header="الباركود" Binding="{Binding Barcode}" Width="160" />
+                            <DataGridTemplateColumn Header="حذف" Width="80">
+                                <DataGridTemplateColumn.CellTemplate>
+                                    <DataTemplate>
+                                        <Button Content="حذف" Style="{StaticResource DangerButton}" Padding="8,2" FontSize="11.5" Click="RemoveVariantRow_Click" />
+                                    </DataTemplate>
+                                </DataGridTemplateColumn.CellTemplate>
+                            </DataGridTemplateColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="2" Margin="0,12,0,0">
+            <TextBlock x:Name="ErrorText" Foreground="{DynamicResource BrushDanger}" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" />
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Left">
+                <Button x:Name="SaveButton" Content="حفظ الصنف" Style="{StaticResource PrimaryButton}" Click="SaveButton_Click" MinWidth="140" />
+                <Button Content="إلغاء" Style="{StaticResource SecondaryButton}" Click="CancelButton_Click" Margin="10,0,0,0" MinWidth="90" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</Window>
