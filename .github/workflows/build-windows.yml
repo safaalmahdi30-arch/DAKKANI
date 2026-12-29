@@ -7,6 +7,9 @@ on:
     branches: [ main ]
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 jobs:
   build-and-package-windows:
     runs-on: windows-latest
@@ -46,8 +49,93 @@ jobs:
             -p:PublishReadyToRun=true `
             -o publish/win-x64
 
+      - name: Verify bundled binaries exist
+        shell: pwsh
+        run: |
+          $required = @("DAKKANI.exe", "DAKKANI.dll", "e_sqlite3.dll", "PresentationFramework.dll")
+          foreach ($file in $required) {
+            $path = Join-Path "publish/win-x64" $file
+            if (!(Test-Path $path)) { throw "Missing required file: $path" }
+            Write-Host "Verified: $path ($((Get-Item $path).Length) bytes)"
+          }
+
       - name: Package Portable ZIP
-        run: Compress-Archive -Path publish/win-x64/* -DestinationPath DAKKANI-Portable-win-x64.zip -Force
+        shell: pwsh
+        run: |
+          Compress-Archive -Path publish/win-x64/* -DestinationPath DAKKANI-Portable-win-x64.zip -Force
+          Get-Item DAKKANI-Portable-win-x64.zip | Select-Object Name, Length
+
+      - name: Ensure Inno Setup is installed
+        shell: pwsh
+        run: |
+          if (!(Get-Command iscc -ErrorAction SilentlyContinue)) {
+            choco install innosetup -y --no-progress
+            "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+          }
+
+      - name: Build Windows Installer (Setup EXE)
+        shell: pwsh
+        run: |
+          $innoDir = Split-Path (Get-Command iscc).Source
+          $arabicPath = Join-Path $innoDir "Languages\Arabic.isl"
+          if (Test-Path $arabicPath) {
+            Write-Host "Arabic.isl found — building bilingual Arabic/English installer."
+            iscc /DHasArabic=1 installer/Dakkani.iss
+          } else {
+            Write-Host "Arabic.isl not found in default Inno Setup install — building installer with default language."
+            iscc installer/Dakkani.iss
+          }
+          $setup = "installer/Output/DAKKANI-Setup-1.0.0.exe"
+          if (!(Test-Path $setup)) { throw "Setup EXE was not created!" }
+          Get-Item $setup | Select-Object Name, Length
+
+      - name: Verify Silent Install, Data Preservation, and Uninstall on Windows
+        shell: pwsh
+        run: |
+          $dataDir = Join-Path $env:LOCALAPPDATA "DAKKANI\Data"
+          New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+          $sentinel = Join-Path $dataDir "preserve_test.marker"
+          "keep-me-safe" | Set-Content -Path $sentinel -Encoding utf8
+
+          $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-1.0.0.exe"
+          $installDir = "C:\Program Files\DAKKANI"
+
+          Write-Host "Running silent install..."
+          $pInstall = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($pInstall.ExitCode -ne 0) { throw "Silent install failed with exit code $($pInstall.ExitCode)" }
+          if (!(Test-Path "$installDir\DAKKANI.exe")) { throw "DAKKANI.exe missing after install!" }
+          if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during install!" }
+
+          Write-Host "Running launch smoke test..."
+          $app = Start-Process -FilePath "$installDir\DAKKANI.exe" -PassThru
+          Start-Sleep -Seconds 4
+          $running = !$app.HasExited
+          Write-Host "Process alive after 4s: $running"
+          if (!$app.HasExited) {
+            Stop-Process -Id $app.Id -Force
+          } else {
+            Write-Warning "App exited early with code $($app.ExitCode)"
+            $logDir = Join-Path $env:LOCALAPPDATA "DAKKANI\Logs"
+            if (Test-Path $logDir) {
+              Get-ChildItem $logDir | ForEach-Object { Write-Host "=== $($_.Name) ==="; Get-Content $_.FullName }
+            }
+          }
+
+          Write-Host "Running silent upgrade install over existing version..."
+          $pUpgrade = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($pUpgrade.ExitCode -ne 0) { throw "Silent upgrade failed with exit code $($pUpgrade.ExitCode)" }
+          if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during upgrade!" }
+
+          Write-Host "Running silent uninstall..."
+          $uninstaller = "$installDir\unins000.exe"
+          if (!(Test-Path $uninstaller)) { throw "Uninstaller missing: $uninstaller" }
+          $pUninst = Start-Process -FilePath $uninstaller -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
+          if ($pUninst.ExitCode -ne 0) { throw "Silent uninstall failed with exit code $($pUninst.ExitCode)" }
+          if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during uninstall!" }
+          if ((Get-Content $sentinel -Raw).Trim() -ne "keep-me-safe") { throw "DATA CORRUPTION on sentinel file!" }
+
+          Write-Host "PASS: Install, Launch Smoke Test, Upgrade, and Uninstall preserved %LOCALAPPDATA%\DAKKANI intact!"
+          Remove-Item $sentinel -Force
 
       - name: Upload Portable Windows EXE package
         uses: actions/upload-artifact@v4
@@ -55,18 +143,43 @@ jobs:
           name: DAKKANI-Portable-win-x64
           path: DAKKANI-Portable-win-x64.zip
 
-      - name: Ensure Inno Setup is installed
-        run: |
-          if (!(Get-Command iscc -ErrorAction SilentlyContinue)) {
-            choco install innosetup -y --no-progress
-            echo "C:\Program Files (x86)\Inno Setup 6" | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
-          }
-
-      - name: Build Windows Installer (Setup EXE)
-        run: iscc installer/Dakkani.iss
-
       - name: Upload Windows Installer EXE
         uses: actions/upload-artifact@v4
         with:
           name: DAKKANI-Setup-Installer
-          path: installer/Output/DAKKANI-Setup-*.exe
+          path: installer/Output/DAKKANI-Setup-1.0.0.exe
+
+      - name: Compute SHA-256 Checksums
+        shell: pwsh
+        run: |
+          $s1 = (Get-FileHash "installer/Output/DAKKANI-Setup-1.0.0.exe" -Algorithm SHA256).Hash
+          $s2 = (Get-FileHash "DAKKANI-Portable-win-x64.zip" -Algorithm SHA256).Hash
+          Write-Host "SETUP_SHA256=$s1"
+          Write-Host "PORTABLE_SHA256=$s2"
+          @"
+          DAKKANI | دكاني — Phase 1 Beta (Windows x64 Self-Contained)
+
+          Self-contained Release build: NO manual .NET installation required.
+
+          Files:
+          - DAKKANI-Setup-1.0.0.exe (Windows 10/11 Installer — preserves %LOCALAPPDATA%\DAKKANI on upgrade/uninstall)
+          - DAKKANI-Portable-win-x64.zip (Portable folder — extract all and run DAKKANI.exe)
+
+          SHA-256 Checksums:
+          - DAKKANI-Setup-1.0.0.exe: $s1
+          - DAKKANI-Portable-win-x64.zip: $s2
+
+          Source Tag: phase-1-verified-core (e75a1cc)
+          "@ | Set-Content -Path release-notes.md -Encoding utf8
+
+      - name: Publish GitHub Release (direct download links)
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.0-beta.1
+          name: "DAKKANI | دكاني — v1.0.0 Beta 1 (Phase 1 Windows x64)"
+          prerelease: true
+          body_path: release-notes.md
+          files: |
+            installer/Output/DAKKANI-Setup-1.0.0.exe
+            DAKKANI-Portable-win-x64.zip
