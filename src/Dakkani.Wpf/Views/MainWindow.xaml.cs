@@ -199,22 +199,84 @@ public partial class MainWindow : Window
         var snap = await _dashboardService.GetSnapshotAsync(_session.CurrentStoreId.Value);
 
         KpiTodaySales.Text = MoneyRules.Format(snap.TodaySales, symbol);
+        KpiCashSalesSub.Text = $"نقدي: {MoneyRules.RoundAmount(snap.TodayCashSales):N2} | آجل: {MoneyRules.RoundAmount(snap.TodayCreditSales):N2}";
         KpiTodayProfit.Text = MoneyRules.Format(snap.TodayNetProfit, symbol);
-        KpiCashSales.Text = MoneyRules.Format(snap.TodayCashSales, symbol);
-        KpiCreditSales.Text = MoneyRules.Format(snap.TodayCreditSales, symbol);
+        KpiCashbox.Text = MoneyRules.Format(snap.CashboxBalance, symbol);
+        KpiCashFlowSub.Text = $"قبض: {MoneyRules.RoundAmount(snap.TodayReceipts):N2} | صرف: {MoneyRules.RoundAmount(snap.TodayPayments):N2}";
+        KpiCustomerDebts.Text = MoneyRules.Format(snap.CustomerDebts, symbol);
+        KpiSupplierDebtsSub.Text = $"للموردين: {MoneyRules.Format(snap.SupplierPayables, symbol)}";
+
         KpiReceipts.Text = MoneyRules.Format(snap.TodayReceipts, symbol);
         KpiPayments.Text = MoneyRules.Format(snap.TodayPayments, symbol);
-        KpiCashbox.Text = MoneyRules.Format(snap.CashboxBalance, symbol);
         KpiInventoryValue.Text = MoneyRules.Format(snap.InventoryValue, symbol);
-        KpiCustomerDebts.Text = MoneyRules.Format(snap.CustomerDebts, symbol);
-        KpiSupplierPayables.Text = MoneyRules.Format(snap.SupplierPayables, symbol);
         KpiProductCount.Text = snap.ProductCount.ToString("N0");
         KpiLowStock.Text = snap.LowStockCount.ToString("N0");
 
-        RecentAuditGrid.ItemsSource = snap.RecentActivities;
+        DashUsersCountBadge.Text = snap.UsersCount.ToString("N0");
+        DashUsersGrid.ItemsSource = snap.Users;
+
+        DashAccountsCountBadge.Text = snap.AccountsCount.ToString("N0");
+        DashAccountsGrid.ItemsSource = snap.Accounts;
+
+        RecentAuditGrid.ItemsSource = snap.RecentActivityItems;
     }
 
-    private async void RefreshDashboard_Click(object sender, RoutedEventArgs e) => await RefreshDashboardAsync();
+    private async void RefreshDashboard_Click(object sender, RoutedEventArgs e)
+    {
+        DashboardNoticeText.Visibility = Visibility.Collapsed;
+        await RefreshDashboardAsync();
+    }
+
+    private async void QuickAddProduct_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.HasPermission(PermissionKeys.ProductsManage))
+        {
+            SetInlineMessage(DashboardNoticeText, "حسابك لا يملك صلاحية إضافة الأصناف.", false);
+            return;
+        }
+        var dialog = new ProductEditorWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            SetInlineMessage(DashboardNoticeText, "تم إضافة الصنف وتحديث لوحة التحكم بنجاح.", true);
+            await RefreshDashboardAsync();
+        }
+    }
+
+    private async void QuickAddUser_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.HasPermission(PermissionKeys.UsersManage))
+        {
+            SetInlineMessage(DashboardNoticeText, "حسابك لا يملك صلاحية إضافة المستخدمين.", false);
+            return;
+        }
+        var dialog = new AddUserWindow { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            SetInlineMessage(DashboardNoticeText, "تم إضافة المستخدم وتحديث لوحة التحكم بنجاح.", true);
+            await RefreshDashboardAsync();
+        }
+    }
+
+    private async void QuickBackup_Click(object sender, RoutedEventArgs e)
+    {
+        if (!_session.HasPermission(PermissionKeys.BackupManage))
+        {
+            SetInlineMessage(DashboardNoticeText, "حسابك لا يملك صلاحية إنشاء النسخ الاحتياطية.", false);
+            return;
+        }
+        var res = await _backupService.CreateBackupAsync(label: "dashboard");
+        SetInlineMessage(
+            DashboardNoticeText,
+            res.IsSuccess ? $"تم إنشاء نسخة احتياطية سليمة: {res.Data?.FileName}" : res.ErrorMessage,
+            res.IsSuccess);
+        await RefreshDashboardAsync();
+    }
+
+    private void QuickOpenProducts_Click(object sender, RoutedEventArgs e) => NavProducts.IsChecked = true;
+    private void QuickOpenInventory_Click(object sender, RoutedEventArgs e) => NavInventory.IsChecked = true;
+    private void QuickOpenUsers_Click(object sender, RoutedEventArgs e) => NavUsers.IsChecked = true;
+    private void QuickOpenAccounting_Click(object sender, RoutedEventArgs e) => NavAccounting.IsChecked = true;
+    private void QuickOpenSettings_Click(object sender, RoutedEventArgs e) => NavSettings.IsChecked = true;
 
     // ===== 3. PRODUCTS =====
 

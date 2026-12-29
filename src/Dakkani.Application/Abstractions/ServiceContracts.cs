@@ -45,6 +45,25 @@ public sealed record BackupInfo(
     long SizeBytes,
     DateTime CreatedAtUtc);
 
+public sealed record DashboardUserItem(
+    Guid Id,
+    string FullName,
+    string Username,
+    string RoleArabic,
+    bool IsActive,
+    string StatusArabic);
+
+public sealed record DashboardAccountItem(
+    string Code,
+    string Name,
+    string AccountTypeArabic);
+
+public sealed record DashboardActivityItem(
+    DateTime TimestampUtc,
+    string Username,
+    string ActionArabic,
+    string Description);
+
 public sealed record DashboardSnapshot(
     decimal TodaySales,
     decimal TodayNetProfit,
@@ -60,7 +79,11 @@ public sealed record DashboardSnapshot(
     int LowStockCount,
     int UsersCount,
     int AuditLogsCount,
-    IReadOnlyList<AuditLog> RecentActivities);
+    IReadOnlyList<AuditLog> RecentActivities,
+    int AccountsCount,
+    IReadOnlyList<DashboardUserItem> Users,
+    IReadOnlyList<DashboardAccountItem> Accounts,
+    IReadOnlyList<DashboardActivityItem> RecentActivityItems);
 
 public sealed record LocalPreferences(
     Guid? LastStoreId,

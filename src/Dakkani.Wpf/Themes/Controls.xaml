@@ -109,14 +109,23 @@
         </Setter>
     </Style>
 
+    <!-- Subtle Sidebar Group Header -->
+    <Style x:Key="NavGroupHeader" TargetType="TextBlock">
+        <Setter Property="Foreground" Value="#64748B" />
+        <Setter Property="FontFamily" Value="{StaticResource DakkaniFont}" />
+        <Setter Property="FontSize" Value="10.5" />
+        <Setter Property="FontWeight" Value="SemiBold" />
+        <Setter Property="Margin" Value="18,8,18,2" />
+    </Style>
+
     <!-- Sidebar Navigation Button -->
     <Style x:Key="SidebarNavButton" TargetType="RadioButton">
         <Setter Property="Foreground" Value="#E2E8F0" />
         <Setter Property="Background" Value="Transparent" />
         <Setter Property="FontFamily" Value="{StaticResource DakkaniFont}" />
         <Setter Property="FontSize" Value="12.5" />
-        <Setter Property="Padding" Value="14,6.5" />
-        <Setter Property="Margin" Value="8,1" />
+        <Setter Property="Padding" Value="12,5" />
+        <Setter Property="Margin" Value="8,0.5" />
         <Setter Property="Cursor" Value="Hand" />
         <Setter Property="HorizontalContentAlignment" Value="Right" />
         <Setter Property="Template">

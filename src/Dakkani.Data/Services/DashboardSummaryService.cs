@@ -95,15 +95,56 @@ public sealed class DashboardSummaryService : IDashboardSummaryService
             .Select(x => new { x.CurrentQuantity, x.AverageCost, x.MinimumStock })
             .ToListAsync(cancellationToken);
 
-        var usersCount = await db.Users.CountAsync(x => x.StoreId == storeId && !x.IsDeleted, cancellationToken);
+        var storeUsers = await db.Users
+            .AsNoTracking()
+            .Where(x => x.StoreId == storeId && !x.IsDeleted)
+            .OrderBy(x => x.Role)
+            .ThenBy(x => x.FullName)
+            .Select(x => new { x.Id, x.FullName, x.Username, x.Role, x.IsActive })
+            .ToListAsync(cancellationToken);
+
+        var storeAccounts = await db.Accounts
+            .AsNoTracking()
+            .Where(x => x.StoreId == storeId && !x.IsDeleted && x.IsActive)
+            .OrderBy(x => x.Code)
+            .Select(x => new { x.Code, x.Name, x.AccountType })
+            .ToListAsync(cancellationToken);
+
+        var usersCount = storeUsers.Count;
+        var accountsCount = storeAccounts.Count;
         var auditCount = await db.AuditLogs.CountAsync(x => x.StoreId == storeId, cancellationToken);
 
         var recentActivities = await db.AuditLogs
             .AsNoTracking()
             .Where(x => x.StoreId == storeId)
             .OrderByDescending(x => x.TimestampUtc)
-            .Take(10)
+            .Take(8)
             .ToListAsync(cancellationToken);
+
+        var userItems = storeUsers
+            .Select(u => new DashboardUserItem(
+                u.Id,
+                u.FullName,
+                u.Username,
+                GetArabicRole(u.Role),
+                u.IsActive,
+                u.IsActive ? "نشط" : "معطّل"))
+            .ToList();
+
+        var accountItems = storeAccounts
+            .Select(a => new DashboardAccountItem(
+                a.Code,
+                a.Name,
+                GetArabicAccountType(a.AccountType)))
+            .ToList();
+
+        var activityItems = recentActivities
+            .Select(a => new DashboardActivityItem(
+                a.TimestampUtc,
+                a.Username,
+                GetArabicAuditAction(a.Action),
+                a.Description))
+            .ToList();
 
         var grossSales = todaySalesInvoices.Sum(x => x.NetTotal);
         var returnsTotal = todaySaleReturns.Sum(x => x.TotalReturnAmount);
@@ -141,6 +182,56 @@ public sealed class DashboardSummaryService : IDashboardSummaryService
             LowStockCount: lowStockCount,
             UsersCount: usersCount,
             AuditLogsCount: auditCount,
-            RecentActivities: recentActivities);
+            RecentActivities: recentActivities,
+            AccountsCount: accountsCount,
+            Users: userItems,
+            Accounts: accountItems,
+            RecentActivityItems: activityItems);
     }
+
+    public static string GetArabicRole(UserRole role) => role switch
+    {
+        UserRole.Admin => "مدير",
+        UserRole.Cashier => "كاشير",
+        UserRole.InventoryManager => "مسؤول مخزون",
+        UserRole.Accountant => "محاسب",
+        _ => role.ToString()
+    };
+
+    public static string GetArabicAccountType(LedgerAccountType type) => type switch
+    {
+        LedgerAccountType.Asset => "أصول",
+        LedgerAccountType.Liability => "التزامات",
+        LedgerAccountType.Equity => "حقوق ملكية",
+        LedgerAccountType.Revenue => "إيرادات",
+        LedgerAccountType.CostOfGoodsSold => "تكلفة مبيعات",
+        LedgerAccountType.Expense => "مصروفات",
+        _ => type.ToString()
+    };
+
+    public static string GetArabicAuditAction(AuditAction action) => action switch
+    {
+        AuditAction.Create => "إنشاء",
+        AuditAction.Update => "تعديل",
+        AuditAction.Delete => "حذف",
+        AuditAction.Login => "تسجيل دخول",
+        AuditAction.Logout => "تسجيل خروج",
+        AuditAction.LoginFailed => "دخول فاشل",
+        AuditAction.Lock => "قفل النظام",
+        AuditAction.Unlock => "فك القفل",
+        AuditAction.PasswordChange => "تغيير كلمة المرور",
+        AuditAction.PostInvoice => "ترحيل فاتورة",
+        AuditAction.VoidInvoice => "إلغاء فاتورة",
+        AuditAction.ReturnInvoice => "مرتجع",
+        AuditAction.PriceChange => "تعديل سعر",
+        AuditAction.StockAdjustment => "حركة مخزون",
+        AuditAction.Backup => "نسخة احتياطية",
+        AuditAction.Restore => "استعادة نسخة",
+        AuditAction.DailyClose => "إقفال يومي",
+        AuditAction.SettingsChange => "تعديل إعدادات",
+        AuditAction.PermissionChange => "تعديل صلاحيات",
+        AuditAction.StoreCreate => "إنشاء محل",
+        AuditAction.StoreSwitch => "تبديل محل",
+        _ => action.ToString()
+    };
 }

@@ -36,23 +36,32 @@
                     </StackPanel>
                 </Border>
 
-                <!-- 14 Navigation Sections -->
-                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,6">
+                <!-- Grouped Navigation Sections -->
+                <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Margin="0,4">
                     <StackPanel x:Name="NavStack">
-                        <RadioButton Content="1. لوحة التحكم" Tag="Dashboard" Style="{StaticResource SidebarNavButton}" IsChecked="True" Checked="Nav_Checked" />
-                        <RadioButton Content="2. نقطة البيع (POS)" Tag="Pos" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="3. الأصناف والمنتجات" Tag="Products" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="4. التصنيفات والوحدات" Tag="Categories" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="5. المخزون والجرد" Tag="Inventory" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="6. المشتريات" Tag="Purchases" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="7. الزبائن" Tag="Customers" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="8. الموردون" Tag="Suppliers" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="9. الصندوق والخزينة" Tag="Cashbox" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="10. المصروفات" Tag="Expenses" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="11. الحسابات والأرباح" Tag="Accounting" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="12. التقارير" Tag="Reports" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="13. المستخدمون والصلاحيات" Tag="Users" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
-                        <RadioButton Content="14. الإعدادات والنسخ الاحتياطي" Tag="Settings" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <TextBlock Text="الرئيسية" Style="{StaticResource NavGroupHeader}" />
+                        <RadioButton x:Name="NavDashboard" Content="لوحة التحكم" Tag="Dashboard" Style="{StaticResource SidebarNavButton}" IsChecked="True" Checked="Nav_Checked" />
+
+                        <TextBlock Text="العمل اليومي" Style="{StaticResource NavGroupHeader}" />
+                        <RadioButton Content="نقطة البيع (POS)" Tag="Pos" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavProducts" Content="الأصناف والمنتجات" Tag="Products" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavCategories" Content="التصنيفات والوحدات" Tag="Categories" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavInventory" Content="المخزون والجرد" Tag="Inventory" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+
+                        <TextBlock Text="المشتريات والأطراف" Style="{StaticResource NavGroupHeader}" />
+                        <RadioButton Content="المشتريات" Tag="Purchases" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton Content="الزبائن" Tag="Customers" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton Content="الموردون" Tag="Suppliers" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+
+                        <TextBlock Text="المالية والتقارير" Style="{StaticResource NavGroupHeader}" />
+                        <RadioButton Content="الصندوق والخزينة" Tag="Cashbox" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton Content="المصروفات" Tag="Expenses" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavAccounting" Content="الحسابات والأرباح" Tag="Accounting" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton Content="التقارير" Tag="Reports" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+
+                        <TextBlock Text="الإدارة" Style="{StaticResource NavGroupHeader}" />
+                        <RadioButton x:Name="NavUsers" Content="المستخدمون والصلاحيات" Tag="Users" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
+                        <RadioButton x:Name="NavSettings" Content="الإعدادات والنسخ" Tag="Settings" Style="{StaticResource SidebarNavButton}" Checked="Nav_Checked" />
                     </StackPanel>
                 </ScrollViewer>
 
@@ -60,7 +69,7 @@
                 <Border Grid.Row="2" Padding="14,10" BorderBrush="#1E293B" BorderThickness="0,1,0,0">
                     <StackPanel>
                         <TextBlock x:Name="SidebarStoreName" Text="المحل" Foreground="#E2E8F0" FontWeight="SemiBold" FontSize="12" TextTrimming="CharacterEllipsis" />
-                        <TextBlock Text="الإصدار 1.1.0 — المرحلة الثانية" Foreground="#94A3B8" FontSize="10.5" Margin="0,2,0,0" />
+                        <TextBlock Text="الإصدار 1.1.1 — واجهة مبسطة" Foreground="#94A3B8" FontSize="10.5" Margin="0,2,0,0" />
                     </StackPanel>
                 </Border>
             </Grid>
@@ -69,146 +78,213 @@
         <!-- Main Workspace Column -->
         <Grid Grid.Column="1">
             <Grid.RowDefinitions>
-                <RowDefinition Height="66" />
+                <RowDefinition Height="60" />
                 <RowDefinition Height="*" />
             </Grid.RowDefinitions>
 
-            <!-- Top Bar -->
-            <Border Grid.Row="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1" Padding="24,0">
+            <!-- Simplified Clean Top Bar -->
+            <Border Grid.Row="0" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}" BorderThickness="0,0,0,1" Padding="20,0">
                 <Grid>
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="*" />
                         <ColumnDefinition Width="Auto" />
                     </Grid.ColumnDefinitions>
 
-                    <StackPanel Grid.Column="0" VerticalAlignment="Center">
-                        <TextBlock x:Name="PageTitleText" Text="لوحة التحكم" FontSize="19" FontWeight="Bold" />
-                        <TextBlock x:Name="PageSubtitleText" Text="ملخص فعلي ومباشر من قاعدة البيانات المحلية" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" />
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock x:Name="PageTitleText" Text="لوحة التحكم" FontSize="18" FontWeight="Bold" VerticalAlignment="Center" />
+                        <TextBlock Text="•" Foreground="{DynamicResource BrushTextMuted}" Margin="10,0" VerticalAlignment="Center" />
+                        <TextBlock x:Name="PageSubtitleText" Text="نظرة عامة بسيطة على نشاط المحل" FontSize="12" Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" />
                     </StackPanel>
 
                     <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
-                        <Border Background="{DynamicResource BrushPrimarySoft}" CornerRadius="8" Padding="12,6" Margin="0,0,10,0">
-                            <StackPanel>
-                                <TextBlock x:Name="TopUserName" Text="المستخدم" FontWeight="SemiBold" FontSize="12.5" Foreground="{DynamicResource BrushPrimary}" />
-                                <TextBlock x:Name="TopUserRole" Text="مدير" FontSize="11" Foreground="{DynamicResource BrushTextSecondary}" />
+                        <Border Background="{DynamicResource BrushPrimarySoft}" CornerRadius="8" Padding="10,5" Margin="0,0,8,0">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="TopUserName" Text="المستخدم" FontWeight="SemiBold" FontSize="12" Foreground="{DynamicResource BrushPrimary}" />
+                                <TextBlock Text=" — " FontSize="11.5" Foreground="{DynamicResource BrushTextMuted}" />
+                                <TextBlock x:Name="TopUserRole" Text="مدير" FontSize="11.5" Foreground="{DynamicResource BrushTextSecondary}" />
                             </StackPanel>
                         </Border>
-                        <Button Content="الوضع الليلي" x:Name="ThemeToggleButton" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,6,0" Click="ThemeToggle_Click" />
-                        <Button Content="تغيير كلمة المرور" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,6,0" Click="ChangePassword_Click" />
-                        <Button Content="قفل النظام" Style="{StaticResource SecondaryButton}" Padding="12,7" Margin="0,0,6,0" Click="Lock_Click" />
-                        <Button Content="خروج" Style="{StaticResource DangerButton}" Padding="12,7" Click="Logout_Click" />
+                        <Button Content="الوضع الليلي" x:Name="ThemeToggleButton" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="12" Margin="0,0,5,0" Click="ThemeToggle_Click" />
+                        <Button Content="كلمة المرور" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="12" Margin="0,0,5,0" Click="ChangePassword_Click" />
+                        <Button Content="قفل" Style="{StaticResource SecondaryButton}" Padding="10,6" FontSize="12" Margin="0,0,5,0" Click="Lock_Click" />
+                        <Button Content="خروج" Style="{StaticResource DangerButton}" Padding="10,6" FontSize="12" Click="Logout_Click" />
                     </StackPanel>
                 </Grid>
             </Border>
 
             <!-- Active Content Container -->
-            <Grid Grid.Row="1" Margin="22">
+            <Grid Grid.Row="1" Margin="18">
 
-                <!-- 1. DASHBOARD PANEL (Live SQLite Metrics) -->
+                <!-- 1. SIMPLIFIED DASHBOARD PANEL (Live SQLite Data + Accounts & Users) -->
                 <ScrollViewer x:Name="DashboardPanel" VerticalScrollBarVisibility="Auto">
                     <StackPanel>
-                        <Grid Margin="0,0,0,16">
-                            <Grid.ColumnDefinitions>
-                                <ColumnDefinition Width="*" />
-                                <ColumnDefinition Width="Auto" />
-                            </Grid.ColumnDefinitions>
-                            <Border Grid.Column="0" Background="{DynamicResource BrushPrimarySoft}" BorderBrush="{DynamicResource BrushSecondary}" BorderThickness="1" CornerRadius="10" Padding="14,10">
-                                <TextBlock x:Name="DbStatusBanner"
-                                           Text="قاعدة البيانات المحلية SQLite متصلة وتعمل دون إنترنت بنمط WAL الآمن."
-                                           Foreground="{DynamicResource BrushPrimary}" FontWeight="SemiBold" />
-                            </Border>
-                            <Button Grid.Column="1" Content="تحديث البيانات" Style="{StaticResource PrimaryButton}"
-                                    Margin="12,0,0,0" Click="RefreshDashboard_Click" />
-                        </Grid>
 
-                        <!-- KPI Grid -->
-                        <UniformGrid Columns="4" Margin="-6,0,-6,14">
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
+                        <!-- Row 1: 4 Essential Highlight Cards -->
+                        <UniformGrid Columns="4" Margin="-5,0,-5,12">
+                            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="16,14">
                                 <StackPanel>
-                                    <TextBlock Text="إجمالي مبيعات اليوم" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiTodaySales" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" Margin="0,6,0,0" />
+                                    <TextBlock Text="مبيعات اليوم" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
+                                    <TextBlock x:Name="KpiTodaySales" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" Margin="0,6,0,2" />
+                                    <TextBlock x:Name="KpiCashSalesSub" Text="نقدي: 0.00 | آجل: 0.00" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" />
                                 </StackPanel>
                             </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
+
+                            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="16,14">
                                 <StackPanel>
                                     <TextBlock Text="صافي ربح اليوم" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiTodayProfit" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushSuccess}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="المبيعات النقدية" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiCashSales" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="المبيعات الآجلة" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiCreditSales" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushWarning}" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="KpiTodayProfit" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushSuccess}" Margin="0,6,0,2" />
+                                    <TextBlock Text="بعد تكلفة البضاعة والمصروفات" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="إجمالي المقبوضات" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiReceipts" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushSuccess}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="إجمالي المدفوعات" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiPayments" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushDanger}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
+                            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="16,14">
                                 <StackPanel>
                                     <TextBlock Text="رصيد الصندوق" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiCashbox" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="قيمة المخزون" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiInventoryValue" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="KpiCashbox" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushTextPrimary}" Margin="0,6,0,2" />
+                                    <TextBlock x:Name="KpiCashFlowSub" Text="قبض: 0.00 | صرف: 0.00" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" />
                                 </StackPanel>
                             </Border>
 
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
+                            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="16,14">
                                 <StackPanel>
                                     <TextBlock Text="ديون الزبائن" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiCustomerDebts" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushDanger}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="ديون الموردين" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiSupplierPayables" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushDanger}" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="عدد الأصناف" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiProductCount" Text="0" FontSize="20" FontWeight="Bold" Margin="0,6,0,0" />
-                                </StackPanel>
-                            </Border>
-                            <Border Style="{StaticResource CardBorder}" Margin="6">
-                                <StackPanel>
-                                    <TextBlock Text="الأصناف منخفضة المخزون" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12.5" />
-                                    <TextBlock x:Name="KpiLowStock" Text="0" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushWarning}" Margin="0,6,0,0" />
+                                    <TextBlock x:Name="KpiCustomerDebts" Text="0.00 ر.ي" FontSize="22" FontWeight="Bold" Foreground="{DynamicResource BrushDanger}" Margin="0,6,0,2" />
+                                    <TextBlock x:Name="KpiSupplierDebtsSub" Text="للموردين: 0.00 ر.ي" FontSize="11" Foreground="{DynamicResource BrushTextMuted}" />
                                 </StackPanel>
                             </Border>
                         </UniformGrid>
 
-                        <!-- Recent Audit Activities -->
-                        <Border Style="{StaticResource CardBorder}">
+                        <!-- Row 2: Quick Real Working Shortcuts -->
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,0,12" Padding="12,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Grid.Column="0" Text="اختصارات سريعة:" FontWeight="SemiBold" FontSize="12.5"
+                                           Foreground="{DynamicResource BrushTextSecondary}" VerticalAlignment="Center" Margin="0,0,12,0" />
+                                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Button Content="إضافة صنف" Style="{StaticResource PrimaryButton}" Padding="12,6" FontSize="12" Margin="0,0,6,0" Click="QuickAddProduct_Click" />
+                                    <Button Content="المخزون والجرد" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Margin="0,0,6,0" Click="QuickOpenInventory_Click" />
+                                    <Button Content="إضافة مستخدم" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Margin="0,0,6,0" Click="QuickAddUser_Click" />
+                                    <Button Content="نسخة احتياطية" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Margin="0,0,6,0" Click="QuickBackup_Click" />
+                                    <Button Content="الإعدادات" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="QuickOpenSettings_Click" />
+                                </StackPanel>
+                                <Button Grid.Column="2" Content="تحديث" Style="{StaticResource SecondaryButton}" Padding="12,6" FontSize="12" Click="RefreshDashboard_Click" />
+                            </Grid>
+                        </Border>
+
+                        <TextBlock x:Name="DashboardNoticeText" Margin="4,0,4,10" FontSize="12" Visibility="Collapsed" />
+
+                        <!-- Row 3: Organized Summary + Users + Accounts -->
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="0.9*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="1.05*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="1.05*" />
+                            </Grid.ColumnDefinitions>
+
+                            <!-- Quick Inventory & Finance Summary -->
+                            <Border Grid.Column="0" Style="{StaticResource CardBorder}" Padding="16">
+                                <StackPanel>
+                                    <TextBlock Text="ملخص المخزون والمالية" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,12" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="قيمة المخزون" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="KpiInventoryValue" Text="0.00 ر.ي" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Separator Background="{DynamicResource BrushBorder}" Margin="0,0,0,8" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="عدد الأصناف" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="KpiProductCount" Text="0" FontWeight="SemiBold" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Separator Background="{DynamicResource BrushBorder}" Margin="0,0,0,8" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="منخفضة المخزون" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="KpiLowStock" Text="0" FontWeight="Bold" Foreground="{DynamicResource BrushWarning}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Separator Background="{DynamicResource BrushBorder}" Margin="0,0,0,8" />
+
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="إجمالي المقبوضات" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="KpiReceipts" Text="0.00 ر.ي" FontWeight="SemiBold" Foreground="{DynamicResource BrushSuccess}" HorizontalAlignment="Right" />
+                                    </Grid>
+                                    <Separator Background="{DynamicResource BrushBorder}" Margin="0,0,0,8" />
+
+                                    <Grid Margin="0,0,0,12">
+                                        <TextBlock Text="إجمالي المدفوعات" Foreground="{DynamicResource BrushTextSecondary}" />
+                                        <TextBlock x:Name="KpiPayments" Text="0.00 ر.ي" FontWeight="SemiBold" Foreground="{DynamicResource BrushDanger}" HorizontalAlignment="Right" />
+                                    </Grid>
+
+                                    <Button Content="عرض الأصناف والمنتجات" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="12" Click="QuickOpenProducts_Click" />
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Users Card -->
+                            <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <TextBlock Text="المستخدمون" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Border Background="{DynamicResource BrushPrimarySoft}" CornerRadius="10" Padding="8,2" HorizontalAlignment="Right">
+                                            <TextBlock x:Name="DashUsersCountBadge" Text="0" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" />
+                                        </Border>
+                                    </Grid>
+                                    <DataGrid x:Name="DashUsersGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}" Height="180" RowHeight="34">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="الاسم" Binding="{Binding FullName}" Width="*" />
+                                            <DataGridTextColumn Header="الدور" Binding="{Binding RoleArabic}" Width="90" />
+                                            <DataGridTextColumn Header="الحالة" Binding="{Binding StatusArabic}" Width="65" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <Button Grid.Row="2" Content="إدارة المستخدمين" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="12" Margin="0,10,0,0" Click="QuickOpenUsers_Click" />
+                                </Grid>
+                            </Border>
+
+                            <!-- Accounts Card -->
+                            <Border Grid.Column="4" Style="{StaticResource CardBorder}" Padding="16">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="*" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                    <Grid Grid.Row="0" Margin="0,0,0,10">
+                                        <TextBlock Text="دليل الحسابات" FontSize="14.5" FontWeight="Bold" VerticalAlignment="Center" />
+                                        <Border Background="{DynamicResource BrushPrimarySoft}" CornerRadius="10" Padding="8,2" HorizontalAlignment="Right">
+                                            <TextBlock x:Name="DashAccountsCountBadge" Text="0" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" />
+                                        </Border>
+                                    </Grid>
+                                    <DataGrid x:Name="DashAccountsGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}" Height="180" RowHeight="34">
+                                        <DataGrid.Columns>
+                                            <DataGridTextColumn Header="الرمز" Binding="{Binding Code}" Width="58" />
+                                            <DataGridTextColumn Header="الحساب" Binding="{Binding Name}" Width="*" />
+                                            <DataGridTextColumn Header="النوع" Binding="{Binding AccountTypeArabic}" Width="82" />
+                                        </DataGrid.Columns>
+                                    </DataGrid>
+                                    <Button Grid.Row="2" Content="الحسابات والأرباح" Style="{StaticResource SecondaryButton}" Padding="10,7" FontSize="12" Margin="0,10,0,0" Click="QuickOpenAccounting_Click" />
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- Row 4: Compact Recent Activities (Arabic labels) -->
+                        <Border Style="{StaticResource CardBorder}" Padding="16">
                             <StackPanel>
-                                <TextBlock Text="آخر العمليات المسجلة في سجل التدقيق" FontSize="15.5" FontWeight="Bold" Margin="0,0,0,12" />
-                                <DataGrid x:Name="RecentAuditGrid" Style="{StaticResource ModernDataGrid}" Height="280">
+                                <TextBlock Text="آخر العمليات" FontSize="14.5" FontWeight="Bold" Margin="0,0,0,10" />
+                                <DataGrid x:Name="RecentAuditGrid" Style="{StaticResource ModernDataGrid}" Height="185" RowHeight="34">
                                     <DataGrid.Columns>
-                                        <DataGridTextColumn Header="التاريخ والوقت" Binding="{Binding TimestampUtc, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="150" />
-                                        <DataGridTextColumn Header="المستخدم" Binding="{Binding Username}" Width="130" />
-                                        <DataGridTextColumn Header="نوع العملية" Binding="{Binding Action}" Width="130" />
-                                        <DataGridTextColumn Header="الكيان" Binding="{Binding EntityType}" Width="120" />
+                                        <DataGridTextColumn Header="الوقت" Binding="{Binding TimestampUtc, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="135" />
+                                        <DataGridTextColumn Header="المستخدم" Binding="{Binding Username}" Width="115" />
+                                        <DataGridTextColumn Header="العملية" Binding="{Binding ActionArabic}" Width="115" />
                                         <DataGridTextColumn Header="الوصف" Binding="{Binding Description}" Width="*" />
                                     </DataGrid.Columns>
                                 </DataGrid>

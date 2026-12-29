@@ -77,5 +77,10 @@ public class DatabaseAndIsolationTests
         Assert.Equal(0m, snap.InventoryValue);
         Assert.Equal(0, snap.ProductCount);
         Assert.Equal(0, snap.LowStockCount);
+        Assert.Equal(9, snap.AccountsCount);
+        Assert.Equal(9, snap.Accounts.Count);
+        Assert.Contains(snap.Accounts, a => a.Code == "1010" && a.AccountTypeArabic == "أصول");
+        Assert.Equal(0, snap.UsersCount);
+        Assert.Empty(snap.Users);
     }
 }
