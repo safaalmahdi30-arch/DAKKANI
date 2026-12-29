@@ -18,6 +18,7 @@ SetCompressor /SOLID lzma
 
 !define APP_NAME "DAKKANI | دكاني"
 !define APP_SHORT "DAKKANI"
+!define APP_SHORTCUT "DAKKANI - دكاني"
 !define APP_VERSION "1.0.0"
 !define APP_PUBLISHER "DAKKANI"
 !define APP_EXE "DAKKANI.exe"
@@ -88,9 +89,9 @@ Section "Install" SecMain
 
   ; Shortcuts
   CreateDirectory "$SMPROGRAMS\${APP_SHORT}"
-  CreateShortcut "$SMPROGRAMS\${APP_SHORT}\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortcut "$SMPROGRAMS\${APP_SHORT}\${APP_SHORTCUT}.lnk" "$INSTDIR\${APP_EXE}"
   CreateShortcut "$SMPROGRAMS\${APP_SHORT}\إلغاء تثبيت دكاني.lnk" "$INSTDIR\Uninstall.exe"
-  CreateShortcut "$DESKTOP\${APP_NAME}.lnk" "$INSTDIR\${APP_EXE}"
+  CreateShortcut "$DESKTOP\${APP_SHORTCUT}.lnk" "$INSTDIR\${APP_EXE}"
 
   ; Add/Remove Programs registration
   WriteRegStr HKLM "${UNINSTALL_KEY}" "DisplayName" "${APP_NAME}"
@@ -116,7 +117,7 @@ Section "Uninstall"
 
   ; Remove shortcuts and program files ONLY.
   ; NEVER touch %LOCALAPPDATA%\DAKKANI so store databases & backups are preserved!
-  Delete "$DESKTOP\${APP_NAME}.lnk"
+  Delete "$DESKTOP\${APP_SHORTCUT}.lnk"
   RMDir /r "$SMPROGRAMS\${APP_SHORT}"
   RMDir /r "$INSTDIR"
 

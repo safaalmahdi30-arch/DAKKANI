@@ -4,6 +4,7 @@
 
 #define MyAppName "DAKKANI | دكاني"
 #define MyAppShortName "DAKKANI"
+#define MyAppShortcutName "DAKKANI - دكاني"
 #define MyAppVersion "1.0.0"
 #define MyAppPublisher "DAKKANI"
 #define MyAppExeName "DAKKANI.exe"
@@ -14,7 +15,7 @@ AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
 DefaultDirName={autopf}\{#MyAppShortName}
-DefaultGroupName={#MyAppName}
+DefaultGroupName={#MyAppShortName}
 DisableProgramGroupPage=yes
 PrivilegesRequiredOverridesAllowed=dialog commandline
 OutputDir=Output
@@ -40,8 +41,8 @@ Name: "desktopicon"; Description: "{cm:CreateDesktopIcon}"; GroupDescription: "{
 Source: "..\publish\win-x64\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
-Name: "{group}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"
-Name: "{autodesktop}\{#MyAppName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
+Name: "{group}\{#MyAppShortcutName}"; Filename: "{app}\{#MyAppExeName}"
+Name: "{autodesktop}\{#MyAppShortcutName}"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
 Filename: "{app}\{#MyAppExeName}"; Description: "{cm:LaunchProgram,{#StringChange(MyAppName, '&', '&&')}}"; Flags: nowait postinstall skipifsilent
