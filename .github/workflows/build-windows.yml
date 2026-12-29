@@ -99,10 +99,14 @@ jobs:
 
           $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-1.0.0.exe"
           $installDir = "C:\Program Files\DAKKANI"
+          $installLog = Join-Path $env:RUNNER_TEMP "dakkani-install.log"
 
           Write-Host "Running silent install..."
-          $pInstall = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
-          if ($pInstall.ExitCode -ne 0) { throw "Silent install failed with exit code $($pInstall.ExitCode)" }
+          $pInstall = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /LOG=`"$installLog`"" -Wait -PassThru
+          if ($pInstall.ExitCode -ne 0) {
+            if (Test-Path $installLog) { Get-Content $installLog }
+            throw "Silent install failed with exit code $($pInstall.ExitCode)"
+          }
           if (!(Test-Path "$installDir\DAKKANI.exe")) { throw "DAKKANI.exe missing after install!" }
           if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during install!" }
 
@@ -122,15 +126,23 @@ jobs:
           }
 
           Write-Host "Running silent upgrade install over existing version..."
-          $pUpgrade = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
-          if ($pUpgrade.ExitCode -ne 0) { throw "Silent upgrade failed with exit code $($pUpgrade.ExitCode)" }
+          $upgradeLog = Join-Path $env:RUNNER_TEMP "dakkani-upgrade.log"
+          $pUpgrade = Start-Process -FilePath $setupExe -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /ALLUSERS /LOG=`"$upgradeLog`"" -Wait -PassThru
+          if ($pUpgrade.ExitCode -ne 0) {
+            if (Test-Path $upgradeLog) { Get-Content $upgradeLog }
+            throw "Silent upgrade failed with exit code $($pUpgrade.ExitCode)"
+          }
           if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during upgrade!" }
 
           Write-Host "Running silent uninstall..."
           $uninstaller = "$installDir\unins000.exe"
           if (!(Test-Path $uninstaller)) { throw "Uninstaller missing: $uninstaller" }
-          $pUninst = Start-Process -FilePath $uninstaller -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART" -Wait -PassThru
-          if ($pUninst.ExitCode -ne 0) { throw "Silent uninstall failed with exit code $($pUninst.ExitCode)" }
+          $uninstLog = Join-Path $env:RUNNER_TEMP "dakkani-uninstall.log"
+          $pUninst = Start-Process -FilePath $uninstaller -ArgumentList "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /LOG=`"$uninstLog`"" -Wait -PassThru
+          if ($pUninst.ExitCode -ne 0) {
+            if (Test-Path $uninstLog) { Get-Content $uninstLog }
+            throw "Silent uninstall failed with exit code $($pUninst.ExitCode)"
+          }
           if (!(Test-Path $sentinel)) { throw "DATA LOSS: sentinel file removed during uninstall!" }
           if ((Get-Content $sentinel -Raw).Trim() -ne "keep-me-safe") { throw "DATA CORRUPTION on sentinel file!" }
 
