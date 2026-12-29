@@ -1,0 +1,44 @@
+<Window x:Class="Dakkani.Wpf.Views.SplashWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="DAKKANI | دكاني"
+        Width="480" Height="300"
+        WindowStartupLocation="CenterScreen"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        FlowDirection="RightToLeft"
+        FontFamily="{StaticResource DakkaniFont}">
+    <Border CornerRadius="18" Background="#0F172A" BorderBrush="#1D4ED8" BorderThickness="1.5">
+        <Grid Margin="32">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <StackPanel Grid.Row="0" VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Border Width="72" Height="72" CornerRadius="18" Background="#1D4ED8" HorizontalAlignment="Center" Margin="0,0,0,18">
+                    <TextBlock Text="د" FontSize="36" FontWeight="Bold" Foreground="White"
+                               HorizontalAlignment="Center" VerticalAlignment="Center" />
+                </Border>
+                <TextBlock Text="DAKKANI | دكاني"
+                           FontSize="28" FontWeight="Bold" Foreground="White"
+                           HorizontalAlignment="Center" />
+                <TextBlock Text="تجارتك بين يديك"
+                           FontSize="15" Foreground="#93C5FD"
+                           Margin="0,6,0,0" HorizontalAlignment="Center" />
+            </StackPanel>
+
+            <ProgressBar Grid.Row="1" IsIndeterminate="True" Height="4"
+                         Foreground="#3B82F6" Background="#1E293B"
+                         BorderThickness="0" Margin="20,0,20,12" />
+
+            <TextBlock x:Name="StatusText" Grid.Row="2"
+                       Text="جارٍ تشغيل النظام..."
+                       FontSize="12.5" Foreground="#CBD5E1"
+                       HorizontalAlignment="Center" />
+        </Grid>
+    </Border>
+</Window>

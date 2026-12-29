@@ -1,0 +1,44 @@
+<Window x:Class="Dakkani.Wpf.Views.AddUserWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="إضافة مستخدم جديد — DAKKANI | دكاني"
+        Width="440" Height="470"
+        WindowStartupLocation="CenterOwner"
+        ResizeMode="NoResize"
+        Style="{StaticResource DakkaniWindowStyle}">
+    <Grid Margin="22">
+        <Border Style="{StaticResource CardBorder}">
+            <StackPanel>
+                <TextBlock Text="إضافة مستخدم جديد" FontSize="18" FontWeight="Bold" Margin="0,0,0,14" />
+
+                <TextBlock Text="الاسم الكامل *" Margin="0,0,0,4" />
+                <TextBox x:Name="FullNameBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+
+                <TextBlock Text="اسم المستخدم *" Margin="0,0,0,4" />
+                <TextBox x:Name="UsernameBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+
+                <TextBlock Text="رقم الهاتف" Margin="0,0,0,4" />
+                <TextBox x:Name="PhoneBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+
+                <TextBlock Text="الدور الوظيفي *" Margin="0,0,0,4" />
+                <ComboBox x:Name="RoleCombo" Height="38" Margin="0,0,0,10" SelectedIndex="1">
+                    <ComboBoxItem Content="مدير" Tag="Admin" />
+                    <ComboBoxItem Content="كاشير" Tag="Cashier" />
+                    <ComboBoxItem Content="مسؤول المخزون" Tag="InventoryManager" />
+                    <ComboBoxItem Content="محاسب" Tag="Accountant" />
+                </ComboBox>
+
+                <TextBlock Text="كلمة المرور *" Margin="0,0,0,4" />
+                <PasswordBox x:Name="PasswordBox" Style="{StaticResource ModernPasswordBox}" Margin="0,0,0,10" />
+
+                <TextBlock x:Name="ErrorText" Foreground="{DynamicResource BrushDanger}"
+                           TextWrapping="Wrap" Margin="0,0,0,10" Visibility="Collapsed" />
+
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,6,0,0">
+                    <Button x:Name="SaveButton" Content="حفظ المستخدم" Style="{StaticResource PrimaryButton}" Click="SaveButton_Click" />
+                    <Button Content="إلغاء" Style="{StaticResource SecondaryButton}" Click="CancelButton_Click" Margin="10,0,0,0" />
+                </StackPanel>
+            </StackPanel>
+        </Border>
+    </Grid>
+</Window>

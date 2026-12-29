@@ -1,0 +1,33 @@
+# Build artifacts
+bin/
+obj/
+out/
+publish/
+artifacts/
+*.user
+*.suo
+*.cache
+.vs/
+.vscode/
+.idea/
+
+# Runtime SQLite databases & backups created locally during dev
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+*.bak
+backups/*
+!backups/.gitkeep
+
+# Logs
+*.log
+logs/
+
+# Installer output
+installer/Output/
+
+# OS files
+.DS_Store
+Thumbs.db
