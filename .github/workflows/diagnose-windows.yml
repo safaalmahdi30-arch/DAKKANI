@@ -1,0 +1,121 @@
+name: Diagnose Windows Startup
+
+on:
+  workflow_dispatch:
+
+jobs:
+  diagnose:
+    runs-on: windows-latest
+    steps:
+      - name: Download Release Portable ZIP
+        shell: pwsh
+        run: |
+          $url = "https://github.com/safaalmahdi30-arch/DAKKANI/releases/download/v1.0.0-beta.1/DAKKANI-Portable-win-x64.zip"
+          Invoke-WebRequest -Uri $url -OutFile "portable.zip"
+          Expand-Archive -Path "portable.zip" -DestinationPath "app" -Force
+          Get-ChildItem "app" | Measure-Object | Select-Object Count
+
+      - name: Launch DAKKANI.exe and inspect windows, logs, and Event Viewer
+        shell: pwsh
+        run: |
+          Add-Type -AssemblyName System.Drawing
+          Add-Type -AssemblyName System.Windows.Forms
+          Add-Type @"
+          using System;
+          using System.Text;
+          using System.Collections.Generic;
+          using System.Runtime.InteropServices;
+          public class WinInspect {
+              public delegate bool EnumProc(IntPtr hWnd, IntPtr lParam);
+              [DllImport("user32.dll")] public static extern bool EnumWindows(EnumProc cb, IntPtr lParam);
+              [DllImport("user32.dll")] public static extern bool EnumChildWindows(IntPtr hWnd, EnumProc cb, IntPtr lParam);
+              [DllImport("user32.dll")] public static extern uint GetWindowThreadProcessId(IntPtr hWnd, out uint pid);
+              [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetWindowText(IntPtr hWnd, StringBuilder sb, int max);
+              [DllImport("user32.dll", CharSet=CharSet.Unicode)] public static extern int GetClassName(IntPtr hWnd, StringBuilder sb, int max);
+              [DllImport("user32.dll")] public static extern bool IsWindowVisible(IntPtr hWnd);
+              public static List<string> DumpForPid(uint targetPid) {
+                  var list = new List<string>();
+                  EnumWindows((h, l) => {
+                      GetWindowThreadProcessId(h, out uint pid);
+                      if (pid == targetPid) {
+                          var cls = new StringBuilder(256); GetClassName(h, cls, 256);
+                          var txt = new StringBuilder(1024); GetWindowText(h, txt, 1024);
+                          list.Add($"TOP hwnd={h} vis={IsWindowVisible(h)} class={cls} text={txt}");
+                          EnumChildWindows(h, (ch, cl) => {
+                              var ccls = new StringBuilder(256); GetClassName(ch, ccls, 256);
+                              var ctxt = new StringBuilder(1024); GetWindowText(ch, ctxt, 1024);
+                              if (ctxt.Length > 0) list.Add($"  CHILD class={ccls} text={ctxt}");
+                              return true;
+                          }, IntPtr.Zero);
+                      }
+                      return true;
+                  }, IntPtr.Zero);
+                  return list;
+              }
+          }
+          "@
+
+          $exe = Resolve-Path "app\DAKKANI.exe"
+          $p = Start-Process -FilePath $exe -WorkingDirectory (Split-Path $exe) -PassThru
+          Start-Sleep -Seconds 8
+          $p.Refresh()
+          Write-Host "PID: $($p.Id)"
+          Write-Host "HasExited: $($p.HasExited)"
+          if ($p.HasExited) { Write-Host "ExitCode: $($p.ExitCode)" }
+          Write-Host "MainWindowHandle: $($p.MainWindowHandle)"
+          Write-Host "MainWindowTitle: $($p.MainWindowTitle)"
+          Write-Host "Responding: $($p.Responding)"
+
+          if (!$p.HasExited) {
+            Write-Host "=== WINDOWS FOR PID $($p.Id) ==="
+            [WinInspect]::DumpForPid([uint32]$p.Id) | ForEach-Object { Write-Host $_ }
+
+            try {
+              $bounds = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds
+              $bmp = New-Object System.Drawing.Bitmap($bounds.Width, $bounds.Height)
+              $g = [System.Drawing.Graphics]::FromImage($bmp)
+              $g.CopyFromScreen($bounds.Location, [System.Drawing.Point]::Empty, $bounds.Size)
+              $bmp.Save("screen.png", [System.Drawing.Imaging.ImageFormat]::Png)
+              $g.Dispose(); $bmp.Dispose()
+              Write-Host "Screenshot saved."
+            } catch {
+              Write-Host "Screenshot capture failed: $_"
+            }
+
+            Stop-Process -Id $p.Id -Force
+          }
+
+          Write-Host "=== %LOCALAPPDATA%\DAKKANI TREE ==="
+          $dataRoot = Join-Path $env:LOCALAPPDATA "DAKKANI"
+          if (Test-Path $dataRoot) {
+            Get-ChildItem $dataRoot -Recurse | Select-Object FullName, Length | Format-Table -AutoSize
+          } else {
+            Write-Host "DATA ROOT DOES NOT EXIST!"
+          }
+
+          Write-Host "=== APP LOGS ==="
+          $logDir = Join-Path $dataRoot "Logs"
+          if (Test-Path $logDir) {
+            Get-ChildItem $logDir | ForEach-Object {
+              Write-Host "--- $($_.Name) ---"
+              Get-Content $_.FullName
+            }
+          } else {
+            Write-Host "NO LOG FILES CREATED."
+          }
+
+          Write-Host "=== WINDOWS EVENT VIEWER (Application Errors & .NET Runtime) ==="
+          Get-WinEvent -FilterHashtable @{LogName='Application'; Level=1,2,3} -MaxEvents 20 -ErrorAction SilentlyContinue |
+            Where-Object { $_.Message -match 'DAKKANI|\.NET|clr|Exception|Application Error' } |
+            ForEach-Object {
+              Write-Host "--- $($_.TimeCreated) [$($_.ProviderName)] ID=$($_.Id) ---"
+              Write-Host $_.Message
+            }
+
+      - name: Upload screenshot if captured
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: windows-diagnostic-screenshot
+          path: screen.png
+          if-no-files-found: ignore
