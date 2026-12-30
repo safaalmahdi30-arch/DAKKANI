@@ -1,0 +1,31 @@
+<Window x:Class="Dakkani.Wpf.Views.UserPermissionsWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="صلاحيات المستخدم — DAKKANI | دكاني"
+        Width="540" Height="600"
+        WindowStartupLocation="CenterOwner"
+        Style="{StaticResource DakkaniWindowStyle}">
+    <Grid Margin="20">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+            <RowDefinition Height="Auto" />
+        </Grid.RowDefinitions>
+        <TextBlock x:Name="TitleText" Grid.Row="0" FontSize="18" FontWeight="Bold" Margin="0,0,0,10" />
+        <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="10">
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl x:Name="PermissionsList">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate>
+                            <CheckBox Content="{Binding DisplayName}" IsChecked="{Binding IsGranted}" Margin="4,6" FontSize="13" />
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+        </Border>
+        <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Left" Margin="0,12,0,0">
+            <Button Content="حفظ الصلاحيات" Style="{StaticResource PrimaryButton}" Click="Save_Click" Margin="0,0,8,0" />
+            <Button Content="إلغاء" Style="{StaticResource SecondaryButton}" Click="Cancel_Click" />
+        </StackPanel>
+    </Grid>
+</Window>

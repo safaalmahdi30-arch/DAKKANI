@@ -13,13 +13,13 @@ SetCompressor /SOLID lzma
   !define SOURCE_DIR "..\publish\win-x64-fd"
 !endif
 !ifndef OUT_FILE
-  !define OUT_FILE "Output\DAKKANI-Setup-1.1.1.exe"
+  !define OUT_FILE "Output\DAKKANI-Setup-2.0.0.exe"
 !endif
 
 !define APP_NAME "DAKKANI | دكاني"
 !define APP_SHORT "DAKKANI"
 !define APP_SHORTCUT "DAKKANI - دكاني"
-!define APP_VERSION "1.1.1"
+!define APP_VERSION "2.0.0"
 !define APP_PUBLISHER "DAKKANI"
 !define APP_EXE "DAKKANI.exe"
 !define UNINSTALL_KEY "Software\Microsoft\Windows\CurrentVersion\Uninstall\${APP_SHORT}"

@@ -1,0 +1,110 @@
+<UserControl x:Class="Dakkani.Wpf.Views.Sections.PurchasesView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft"
+             FontFamily="{StaticResource DakkaniFont}">
+    <TabControl Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}">
+        <TabItem Header="  فاتورة شراء جديدة  ">
+            <Grid Margin="14">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="1.6*" />
+                    <ColumnDefinition Width="14" />
+                    <ColumnDefinition Width="330" />
+                </Grid.ColumnDefinitions>
+                <Grid Grid.Column="0">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="90" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="110" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="ProductCombo" Grid.Column="0" DisplayMemberPath="Name" SelectedValuePath="Id" Height="38" SelectionChanged="ProductCombo_SelectionChanged" />
+                            <TextBox x:Name="QtyBox" Grid.Column="2" Text="1" Style="{StaticResource ModernTextBox}" ToolTip="الكمية" />
+                            <TextBox x:Name="CostBox" Grid.Column="4" Text="0" Style="{StaticResource ModernTextBox}" ToolTip="سعر الشراء" />
+                            <Button Grid.Column="6" Content="إضافة" Style="{StaticResource PrimaryButton}" Padding="14,8" Click="AddLine_Click" />
+                        </Grid>
+                    </Border>
+                    <Border Grid.Row="1" Style="{StaticResource CardBorder}" Padding="8">
+                        <DataGrid x:Name="LinesGrid" Style="{StaticResource ModernDataGrid}">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="الصنف" Binding="{Binding ProductName}" Width="*" />
+                                <DataGridTextColumn Header="الكمية" Binding="{Binding Quantity}" Width="90" />
+                                <DataGridTextColumn Header="سعر الشراء" Binding="{Binding UnitPrice, StringFormat=\{0:N2\}}" Width="110" />
+                                <DataGridTextColumn Header="الإجمالي" Binding="{Binding LineTotal, StringFormat=\{0:N2\}}" Width="115" />
+                                <DataGridTemplateColumn Header="حذف" Width="64">
+                                    <DataGridTemplateColumn.CellTemplate>
+                                        <DataTemplate>
+                                            <Button Content="×" Style="{StaticResource DangerButton}" Padding="6,2" Click="RemoveLine_Click" />
+                                        </DataTemplate>
+                                    </DataGridTemplateColumn.CellTemplate>
+                                </DataGridTemplateColumn>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Border>
+                </Grid>
+
+                <Border Grid.Column="2" Style="{StaticResource CardBorder}" Padding="16">
+                    <StackPanel>
+                        <TextBlock Text="تفاصيل فاتورة الشراء" FontSize="17" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" Margin="0,0,0,12" />
+                        <TextBlock Text="المورد" Margin="0,0,0,4" FontSize="12.5" />
+                        <ComboBox x:Name="SupplierCombo" DisplayMemberPath="Name" SelectedValuePath="Id" Height="38" Margin="0,0,0,10" />
+                        <TextBlock Text="رقم فاتورة المورد (اختياري)" Margin="0,0,0,4" FontSize="12.5" />
+                        <TextBox x:Name="SupInvNoBox" Style="{StaticResource ModernTextBox}" Margin="0,0,0,10" />
+                        <TextBlock Text="طريقة الدفع" Margin="0,0,0,4" FontSize="12.5" />
+                        <ComboBox x:Name="PaymentCombo" Height="38" SelectedIndex="0" Margin="0,0,0,10" SelectionChanged="PaymentCombo_Changed">
+                            <ComboBoxItem Content="نقدي" Tag="Cash" />
+                            <ComboBoxItem Content="آجل" Tag="Credit" />
+                            <ComboBoxItem Content="دفع جزئي" Tag="Partial" />
+                        </ComboBox>
+                        <StackPanel x:Name="PaidPanel" Visibility="Collapsed" Margin="0,0,0,10">
+                            <TextBlock Text="المبلغ المدفوع (ر.ي)" Margin="0,0,0,4" FontSize="12.5" />
+                            <TextBox x:Name="PaidBox" Text="0" Style="{StaticResource ModernTextBox}" />
+                        </StackPanel>
+                        <Border Background="{DynamicResource BrushPrimarySoft}" CornerRadius="10" Padding="12" Margin="0,6,0,12">
+                            <Grid>
+                                <TextBlock Text="الإجمالي:" FontWeight="Bold" />
+                                <TextBlock x:Name="TotalText" Text="0.00 ر.ي" FontWeight="Bold" FontSize="17" Foreground="{DynamicResource BrushPrimary}" HorizontalAlignment="Right" />
+                            </Grid>
+                        </Border>
+                        <TextBlock x:Name="StatusText" TextWrapping="Wrap" Margin="0,0,0,8" Visibility="Collapsed" />
+                        <Button Content="حفظ وترحيل فاتورة الشراء" Style="{StaticResource PrimaryButton}" Click="PostPurchase_Click" />
+                    </StackPanel>
+                </Border>
+            </Grid>
+        </TabItem>
+
+        <TabItem Header="  سجل المشتريات  ">
+            <Grid Margin="14">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+                <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                    <Button Content="تحديث السجل" Style="{StaticResource SecondaryButton}" Margin="0,0,6,0" Click="RefreshHistory_Click" />
+                    <Button Content="مرتجع شراء كامل (خصم من المورد)" Style="{StaticResource DangerButton}" Click="ReturnPurchase_Click" />
+                </StackPanel>
+                <DataGrid x:Name="HistoryGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="رقم الفاتورة" Binding="{Binding InvoiceNumber}" Width="120" />
+                        <DataGridTextColumn Header="التاريخ" Binding="{Binding InvoiceDateUtc, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="140" />
+                        <DataGridTextColumn Header="المورد" Binding="{Binding SupplierName}" Width="*" />
+                        <DataGridTextColumn Header="الدفع" Binding="{Binding PaymentMethodArabic}" Width="90" />
+                        <DataGridTextColumn Header="الحالة" Binding="{Binding StatusArabic}" Width="105" />
+                        <DataGridTextColumn Header="الإجمالي" Binding="{Binding NetTotal, StringFormat=\{0:N2\}}" Width="105" />
+                        <DataGridTextColumn Header="المدفوع" Binding="{Binding PaidAmount, StringFormat=\{0:N2\}}" Width="105" />
+                        <DataGridTextColumn Header="المتبقي" Binding="{Binding RemainingAmount, StringFormat=\{0:N2\}}" Width="105" />
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </TabItem>
+    </TabControl>
+</UserControl>

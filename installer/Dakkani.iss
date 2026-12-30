@@ -5,7 +5,7 @@
 #define MyAppName "DAKKANI | دكاني"
 #define MyAppShortName "DAKKANI"
 #define MyAppShortcutName "DAKKANI - دكاني"
-#define MyAppVersion "1.1.1"
+#define MyAppVersion "2.0.0"
 #define MyAppPublisher "DAKKANI"
 #define MyAppExeName "DAKKANI.exe"
 

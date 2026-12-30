@@ -82,9 +82,16 @@ public partial class MainWindow : Window
         var section = rb.Tag?.ToString() ?? "Dashboard";
 
         DashboardPanel.Visibility = Visibility.Collapsed;
+        PosPanel.Visibility = Visibility.Collapsed;
         ProductsPanel.Visibility = Visibility.Collapsed;
         CategoriesPanel.Visibility = Visibility.Collapsed;
         InventoryPanel.Visibility = Visibility.Collapsed;
+        PurchasesPanel.Visibility = Visibility.Collapsed;
+        PartiesPanel.Visibility = Visibility.Collapsed;
+        CashboxPanel.Visibility = Visibility.Collapsed;
+        ExpensesPanel.Visibility = Visibility.Collapsed;
+        AccountingPanel.Visibility = Visibility.Collapsed;
+        ReportsPanel.Visibility = Visibility.Collapsed;
         UsersPanel.Visibility = Visibility.Collapsed;
         SettingsPanel.Visibility = Visibility.Collapsed;
         RoadmapPanel.Visibility = Visibility.Collapsed;
@@ -93,9 +100,21 @@ public partial class MainWindow : Window
         {
             case "Dashboard":
                 PageTitleText.Text = "لوحة التحكم";
-                PageSubtitleText.Text = "ملخص فعلي ومباشر من قاعدة البيانات المحلية";
+                PageSubtitleText.Text = "نظرة عامة بسيطة ومباشرة من قاعدة البيانات المحلية";
                 DashboardPanel.Visibility = Visibility.Visible;
                 await RefreshDashboardAsync();
+                break;
+
+            case "Pos":
+                if (!_session.HasPermission(PermissionKeys.PosSell))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية نقطة البيع.");
+                    return;
+                }
+                PageTitleText.Text = "نقطة البيع (POS)";
+                PageSubtitleText.Text = "بيع سريع بالباركود، نقدي وآجل وجزئي، طباعة A4 وحرارية، مرتجعات وإلغاء عكسي";
+                PosPanel.Visibility = Visibility.Visible;
+                await PosPanel.LoadAsync();
                 break;
 
             case "Products":
@@ -134,6 +153,90 @@ public partial class MainWindow : Window
                 await RefreshInventoryAsync();
                 break;
 
+            case "Purchases":
+                if (!_session.HasPermission(PermissionKeys.PurchasesView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض المشتريات.");
+                    return;
+                }
+                PageTitleText.Text = "المشتريات";
+                PageSubtitleText.Text = "فواتير الشراء والمرتجعات مع تحديث تلقائي للمخزون والمتوسط المرجح";
+                PurchasesPanel.Visibility = Visibility.Visible;
+                await PurchasesPanel.LoadAsync();
+                break;
+
+            case "Customers":
+                if (!_session.HasPermission(PermissionKeys.CustomersView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض الزبائن.");
+                    return;
+                }
+                PageTitleText.Text = "الزبائن والديون";
+                PageSubtitleText.Text = "إدارة الزبائن وتحصيل الديون (دون تكرار المبيعات) وكشوف الحسابات";
+                PartiesPanel.Visibility = Visibility.Visible;
+                await PartiesPanel.LoadAsync(isCustomer: true);
+                break;
+
+            case "Suppliers":
+                if (!_session.HasPermission(PermissionKeys.SuppliersView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض الموردين.");
+                    return;
+                }
+                PageTitleText.Text = "الموردون";
+                PageSubtitleText.Text = "إدارة الموردين وسداد المستحقات وكشوف الحسابات";
+                PartiesPanel.Visibility = Visibility.Visible;
+                await PartiesPanel.LoadAsync(isCustomer: false);
+                break;
+
+            case "Cashbox":
+                if (!_session.HasPermission(PermissionKeys.CashboxView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض الصندوق.");
+                    return;
+                }
+                PageTitleText.Text = "الصندوق والخزينة";
+                PageSubtitleText.Text = "المقبوضات والمدفوعات وإيداعات رأس المال والإقفال اليومي";
+                CashboxPanel.Visibility = Visibility.Visible;
+                await CashboxPanel.LoadAsync();
+                break;
+
+            case "Expenses":
+                if (!_session.HasPermission(PermissionKeys.ExpensesView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض المصروفات.");
+                    return;
+                }
+                PageTitleText.Text = "المصروفات";
+                PageSubtitleText.Text = "تسجيل المصروفات التشغيلية وتصنيفاتها";
+                ExpensesPanel.Visibility = Visibility.Visible;
+                await ExpensesPanel.LoadAsync();
+                break;
+
+            case "Accounting":
+                if (!_session.HasPermission(PermissionKeys.AccountingView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية الاطلاع على الحسابات والأرباح.");
+                    return;
+                }
+                PageTitleText.Text = "الحسابات والأرباح";
+                PageSubtitleText.Text = "قائمة الدخل، ميزان المراجعة المتوازن، وسجل القيود المزدوجة";
+                AccountingPanel.Visibility = Visibility.Visible;
+                await AccountingPanel.LoadAsync();
+                break;
+
+            case "Reports":
+                if (!_session.HasPermission(PermissionKeys.ReportsView))
+                {
+                    ShowRoadmap("صلاحية مطلوبة", "حماية الصلاحيات", "حسابك الحالي لا يملك صلاحية عرض التقارير.");
+                    return;
+                }
+                PageTitleText.Text = "مركز التقارير";
+                PageSubtitleText.Text = "التقارير الـ 15 الكاملة مع الطباعة وPDF والتصدير إلى CSV وHTML";
+                ReportsPanel.Visibility = Visibility.Visible;
+                await ReportsPanel.LoadAsync();
+                break;
+
             case "Users":
                 if (!_session.HasPermission(PermissionKeys.UsersManage))
                 {
@@ -151,31 +254,6 @@ public partial class MainWindow : Window
                 PageSubtitleText.Text = "بيانات المحل، الطباعة، الوضع الليلي، النسخ الاحتياطي والاستعادة";
                 SettingsPanel.Visibility = Visibility.Visible;
                 await RefreshSettingsAndBackupsAsync();
-                break;
-
-            case "Pos":
-                ShowRoadmap("المرحلة الثالثة", "نقطة البيع (POS)", "شاشة بيع سريعة بالباركود والكيبورد والماوس، نقدي وآجل ودفع جزئي، الخصومات، المرتجعات، والإلغاء العكسي والطباعة.");
-                break;
-            case "Purchases":
-                ShowRoadmap("المرحلة الرابعة", "المشتريات", "فواتير الشراء ومرتجعاتها مع تحديث تلقائي للمخزون والمتوسط المرجح المتحرك وحساب المورد.");
-                break;
-            case "Customers":
-                ShowRoadmap("المرحلة الرابعة", "الزبائن والديون", "سجل الزبائن، الأرصدة الافتتاحية، تحصيل الديون دون تكرار المبيعات، وكشف الحساب القابل للطباعة.");
-                break;
-            case "Suppliers":
-                ShowRoadmap("المرحلة الرابعة", "الموردون", "ملفات الموردين، الدفعات، المستحقات وكشوف الحسابات التفصيلية.");
-                break;
-            case "Cashbox":
-                ShowRoadmap("المرحلة الخامسة", "الصندوق والخزينة", "المقبوضات والمدفوعات التفصيلية، رصيد الصندوق اللحظي، والإقفال اليومي مع تسجيل الفروقات.");
-                break;
-            case "Expenses":
-                ShowRoadmap("المرحلة الخامسة", "المصروفات", "تصنيفات المصروفات الافتراضية والمخصصة وتسجيل المصروفات النقدية والآجلة وربطها بالصندوق والربح.");
-                break;
-            case "Accounting":
-                ShowRoadmap("المرحلة الخامسة", "الحسابات والأرباح", "محرك القيد المزدوج، قائمة الدخل، فصل الربح عن رصيد الصندوق، وتكلفة البضاعة المباعة بالمتوسط المرجح المتحرك.");
-                break;
-            case "Reports":
-                ShowRoadmap("المرحلة السادسة", "التقارير والطباعة", "التقارير الـ 15 الكاملة بفترات زمنية مخصصة، قوالب فواتير A4 والحراري (58/80 مم)، والتصدير إلى PDF وExcel وCSV.");
                 break;
         }
     }
@@ -272,6 +350,7 @@ public partial class MainWindow : Window
         await RefreshDashboardAsync();
     }
 
+    private void QuickOpenPos_Click(object sender, RoutedEventArgs e) => NavPos.IsChecked = true;
     private void QuickOpenProducts_Click(object sender, RoutedEventArgs e) => NavProducts.IsChecked = true;
     private void QuickOpenInventory_Click(object sender, RoutedEventArgs e) => NavInventory.IsChecked = true;
     private void QuickOpenUsers_Click(object sender, RoutedEventArgs e) => NavUsers.IsChecked = true;
@@ -572,6 +651,17 @@ public partial class MainWindow : Window
         var dialog = new AddUserWindow { Owner = this };
         if (dialog.ShowDialog() == true)
         {
+            await RefreshUsersAsync();
+        }
+    }
+
+    private async void EditUserPermissions_Click(object sender, RoutedEventArgs e)
+    {
+        if (UsersGrid.SelectedItem is not AppUser selected) return;
+        var dialog = new UserPermissionsWindow(selected) { Owner = this };
+        if (dialog.ShowDialog() == true)
+        {
+            ShowMessage("تم تحديث صلاحيات المستخدم بنجاح.", true);
             await RefreshUsersAsync();
         }
     }

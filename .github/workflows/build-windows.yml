@@ -85,7 +85,7 @@ jobs:
             Write-Host "Arabic.isl not found in default Inno Setup install — building installer with default language."
             iscc installer/Dakkani.iss
           }
-          $setup = "installer/Output/DAKKANI-Setup-1.1.1.exe"
+          $setup = "installer/Output/DAKKANI-Setup-2.0.0.exe"
           if (!(Test-Path $setup)) { throw "Setup EXE was not created!" }
           Get-Item $setup | Select-Object Name, Length
 
@@ -97,7 +97,7 @@ jobs:
           $sentinel = Join-Path $dataDir "preserve_test.marker"
           "keep-me-safe" | Set-Content -Path $sentinel -Encoding utf8
 
-          $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-1.1.1.exe"
+          $setupExe = Resolve-Path "installer/Output/DAKKANI-Setup-2.0.0.exe"
           $installDir = "C:\Program Files\DAKKANI"
           $installLog = Join-Path $env:RUNNER_TEMP "dakkani-install.log"
 
@@ -159,34 +159,43 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: DAKKANI-Setup-Installer
-          path: installer/Output/DAKKANI-Setup-1.1.1.exe
+          path: installer/Output/DAKKANI-Setup-2.0.0.exe
 
       - name: Compute SHA-256 Checksums
         shell: pwsh
         run: |
-          $s1 = (Get-FileHash "installer/Output/DAKKANI-Setup-1.1.1.exe" -Algorithm SHA256).Hash
+          $s1 = (Get-FileHash "installer/Output/DAKKANI-Setup-2.0.0.exe" -Algorithm SHA256).Hash
           $s2 = (Get-FileHash "DAKKANI-Portable-win-x64.zip" -Algorithm SHA256).Hash
           Write-Host "SETUP_SHA256=$s1"
           Write-Host "PORTABLE_SHA256=$s2"
           @"
-          DAKKANI | دكاني — v1.1.1 Beta 3 (Simplified Main UI & Dashboard)
+          DAKKANI | دكاني — v2.0.0 RC1 (All 14 Sections Complete — Windows x64 Self-Contained)
 
           Self-contained Release build: NO manual .NET installation required.
-          Updates:
-          - Simplified grouped sidebar (all 14 sections neatly organized)
-          - Cleaner top bar and simplified Dashboard layout
-          - Live Users & Chart of Accounts cards directly on the Dashboard
-          - Arabic operation names in Recent Activities
-          - Real working quick shortcuts bar
+          ALL 14 sections are now LIVE and connected to SQLite with full double-entry accounting:
+          1. Dashboard (Simplified, live Accounts & Users, Quick shortcuts)
+          2. Point of Sale / POS (Barcode, Cash/Credit/Partial, Thermal & A4 print, Returns, Void Reversal)
+          3. Products & Variants (Barcodes, Additional Units & Conversion, Price History, CSV)
+          4. Categories & Units (Referential delete protection)
+          5. Inventory & Physical Stock Count (Moving Weighted Average, Alerts)
+          6. Purchases & Purchase Returns
+          7. Customers & Debt Collection (Account statements & print)
+          8. Suppliers & Payables (Account statements & print)
+          9. Cashbox & Treasury (Capital entries, Daily Cash Close & Variance)
+          10. Operating Expenses & Categories
+          11. Accounting & Profits (Income Statement, Balanced Trial Balance, Journal Entries)
+          12. Reports Center (All 15 reports with Date Range, Print/PDF, CSV, HTML)
+          13. Users & Granular Permissions Editor
+          14. Settings, Themes (Light/Dark), Backup & Restore
 
           Upgrading preserves your existing %LOCALAPPDATA%\DAKKANI database completely intact.
 
           Files:
-          - DAKKANI-Setup-1.1.1.exe (Windows 10/11 Installer)
+          - DAKKANI-Setup-2.0.0.exe (Windows 10/11 Installer)
           - DAKKANI-Portable-win-x64.zip (Portable folder)
 
           SHA-256 Checksums:
-          - DAKKANI-Setup-1.1.1.exe: $s1
+          - DAKKANI-Setup-2.0.0.exe: $s1
           - DAKKANI-Portable-win-x64.zip: $s2
           "@ | Set-Content -Path release-notes.md -Encoding utf8
 
@@ -194,10 +203,10 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         uses: softprops/action-gh-release@v2
         with:
-          tag_name: v1.1.1-beta.3
-          name: "DAKKANI | دكاني — v1.1.1 Beta 3 (Simplified UI)"
+          tag_name: v2.0.0-rc.1
+          name: "DAKKANI | دكاني — v2.0.0 RC1 (جميع الأقسام الـ 14 مكتملة)"
           prerelease: true
           body_path: release-notes.md
           files: |
-            installer/Output/DAKKANI-Setup-1.1.1.exe
+            installer/Output/DAKKANI-Setup-2.0.0.exe
             DAKKANI-Portable-win-x64.zip

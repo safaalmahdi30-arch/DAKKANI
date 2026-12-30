@@ -1,0 +1,118 @@
+<UserControl x:Class="Dakkani.Wpf.Views.Sections.CashboxView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             FlowDirection="RightToLeft"
+             FontFamily="{StaticResource DakkaniFont}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- Summary Cards -->
+        <UniformGrid Grid.Row="0" Columns="4" Margin="-5,0,-5,12">
+            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="الرصيد الافتتاحي" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                    <TextBlock x:Name="OpeningText" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="إجمالي المقبوضات" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                    <TextBlock x:Name="ReceiptsText" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushSuccess}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="إجمالي المدفوعات" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                    <TextBlock x:Name="PaymentsText" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushDanger}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource CardBorder}" Margin="5" Padding="14">
+                <StackPanel>
+                    <TextBlock Text="الرصيد الحالي" Foreground="{DynamicResource BrushTextSecondary}" FontSize="12" />
+                    <TextBlock x:Name="BalanceText" Text="0.00 ر.ي" FontSize="20" FontWeight="Bold" Foreground="{DynamicResource BrushPrimary}" Margin="0,4,0,0" />
+                </StackPanel>
+            </Border>
+        </UniformGrid>
+
+        <TabControl Grid.Row="1" Background="{DynamicResource BrushSurface}" BorderBrush="{DynamicResource BrushBorder}">
+            <TabItem Header="  حركات الصندوق  ">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="120" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ComboBox x:Name="EntryTypeCombo" Grid.Column="0" Height="38" SelectedIndex="0">
+                                <ComboBoxItem Content="إيداع رأس مال" Tag="CapitalDeposit" />
+                                <ComboBoxItem Content="رصيد افتتاحي" Tag="OpeningBalance" />
+                                <ComboBoxItem Content="مقبوضات أخرى" Tag="OtherReceipt" />
+                                <ComboBoxItem Content="مدفوعات أخرى" Tag="OtherPayment" />
+                                <ComboBoxItem Content="مسحوبات رأس مال" Tag="CapitalWithdrawal" />
+                            </ComboBox>
+                            <TextBox x:Name="AmountBox" Grid.Column="2" Style="{StaticResource ModernTextBox}" ToolTip="المبلغ" />
+                            <TextBox x:Name="DescBox" Grid.Column="4" Style="{StaticResource ModernTextBox}" ToolTip="بيان الحركة" />
+                            <Button Grid.Column="6" Content="تسجيل الحركة" Style="{StaticResource PrimaryButton}" Click="RecordEntry_Click" />
+                        </Grid>
+                    </Border>
+                    <DataGrid x:Name="TxGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="الرقم" Binding="{Binding TransactionNumber}" Width="115" />
+                            <DataGridTextColumn Header="التاريخ" Binding="{Binding TransactionDateUtc, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="135" />
+                            <DataGridTextColumn Header="النوع" Binding="{Binding TypeArabic}" Width="140" />
+                            <DataGridTextColumn Header="الاتجاه" Binding="{Binding DirectionArabic}" Width="80" />
+                            <DataGridTextColumn Header="المبلغ" Binding="{Binding Amount, StringFormat=\{0:N2\}}" Width="105" />
+                            <DataGridTextColumn Header="الرصيد بعد" Binding="{Binding BalanceAfter, StringFormat=\{0:N2\}}" Width="110" />
+                            <DataGridTextColumn Header="البيان" Binding="{Binding Description}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="  الإقفال اليومي للصندوق  ">
+                <Grid Margin="14">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="*" />
+                    </Grid.RowDefinitions>
+                    <Border Grid.Row="0" Style="{StaticResource CardBorder}" Padding="12" Margin="0,0,0,10">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="180" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="8" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <TextBox x:Name="ActualCashBox" Grid.Column="0" Style="{StaticResource ModernTextBox}" ToolTip="الرصيد الفعلي المعدود" />
+                            <TextBox x:Name="CloseNotesBox" Grid.Column="2" Style="{StaticResource ModernTextBox}" ToolTip="ملاحظات الإقفال" />
+                            <Button Grid.Column="4" Content="إقفال اليوم ومطابقة الرصيد" Style="{StaticResource PrimaryButton}" Click="CloseDay_Click" />
+                        </Grid>
+                    </Border>
+                    <DataGrid x:Name="CloseGrid" Grid.Row="1" Style="{StaticResource ModernDataGrid}">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="تاريخ الإقفال" Binding="{Binding ClosedAtUtc, StringFormat=\{0:yyyy-MM-dd HH:mm\}}" Width="145" />
+                            <DataGridTextColumn Header="المتوقع" Binding="{Binding ExpectedBalance, StringFormat=\{0:N2\}}" Width="120" />
+                            <DataGridTextColumn Header="الفعلي" Binding="{Binding ActualCountedBalance, StringFormat=\{0:N2\}}" Width="120" />
+                            <DataGridTextColumn Header="الفرق" Binding="{Binding VarianceAmount, StringFormat=\{0:N2\}}" Width="110" />
+                            <DataGridTextColumn Header="المستخدم" Binding="{Binding ClosedByUsername}" Width="110" />
+                            <DataGridTextColumn Header="ملاحظات" Binding="{Binding Notes}" Width="*" />
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+    </Grid>
+</UserControl>

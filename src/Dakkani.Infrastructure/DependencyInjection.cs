@@ -51,6 +51,14 @@ public static class DependencyInjection
         services.AddSingleton<IUnitService, UnitService>();
         services.AddSingleton<IProductService, ProductService>();
         services.AddSingleton<IInventoryService, InventoryService>();
+        services.AddSingleton<ICustomerService, CustomerService>();
+        services.AddSingleton<ISupplierService, SupplierService>();
+        services.AddSingleton<ISalesService, SalesService>();
+        services.AddSingleton<IPurchaseService, PurchaseService>();
+        services.AddSingleton<ICashboxService, CashboxService>();
+        services.AddSingleton<IExpenseService, ExpenseService>();
+        services.AddSingleton<IAccountingService, AccountingService>();
+        services.AddSingleton<IReportingService, ReportingService>();
 
         return services;
     }

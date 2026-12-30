@@ -24,30 +24,45 @@ public sealed class SequenceGenerator : ISequenceGenerator
         try
         {
             await using var db = await _dbFactory.CreateDbContextAsync(cancellationToken);
-            var seq = await db.DocumentSequences
-                .FirstOrDefaultAsync(x => x.StoreId == storeId && x.DocumentType == documentType, cancellationToken);
-
-            if (seq is null)
-            {
-                seq = new DocumentSequence
-                {
-                    StoreId = storeId,
-                    DocumentType = documentType,
-                    Prefix = GetDefaultPrefix(documentType),
-                    LastNumber = 0
-                };
-                db.DocumentSequences.Add(seq);
-            }
-
-            seq.LastNumber += 1;
+            var number = await NextNumberInContextAsync(db, storeId, documentType, cancellationToken);
             await db.SaveChangesAsync(cancellationToken);
-
-            return $"{seq.Prefix}-{seq.LastNumber:D6}";
+            return number;
         }
         finally
         {
             Gate.Release();
         }
+    }
+
+    /// <summary>
+    /// Allocates the next document sequence inside an existing DbContext/transaction
+    /// to avoid SQLite dual-connection write locks and guarantee rollback atomicity.
+    /// </summary>
+    public static async Task<string> NextNumberInContextAsync(
+        DakkaniDbContext db,
+        Guid storeId,
+        DocumentType documentType,
+        CancellationToken cancellationToken = default)
+    {
+        var seq = db.DocumentSequences.Local
+            .FirstOrDefault(x => x.StoreId == storeId && x.DocumentType == documentType)
+            ?? await db.DocumentSequences
+                .FirstOrDefaultAsync(x => x.StoreId == storeId && x.DocumentType == documentType, cancellationToken);
+
+        if (seq is null)
+        {
+            seq = new DocumentSequence
+            {
+                StoreId = storeId,
+                DocumentType = documentType,
+                Prefix = GetDefaultPrefix(documentType),
+                LastNumber = 0
+            };
+            db.DocumentSequences.Add(seq);
+        }
+
+        seq.LastNumber += 1;
+        return $"{seq.Prefix}-{seq.LastNumber:D6}";
     }
 
     public static string GetDefaultPrefix(DocumentType type) => type switch
